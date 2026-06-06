@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline'"/>
+<title>Homojen Takip Sistemi</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surf:#161926;--card:#1c2033;
+  --acc:#4f8ef7;--yel:#f7c94f;--red:#e05555;--grn:#4caf50;
+  --txt:#e8eaf0;--txt2:#8b90a7;--brd:rgba(255,255,255,.07);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px}
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* ── Header ── */
+.hdr{background:var(--surf);border-bottom:1px solid var(--brd);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{font-size:17px;font-weight:700;color:var(--yel);letter-spacing:-.5px}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:3px;margin-left:auto}
+.tab{padding:5px 16px;border-radius:7px;border:1px solid var(--brd);
+  background:transparent;color:var(--txt2);cursor:pointer;font-size:13px;
+  font-weight:500;transition:all .15s}
+.tab:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ── Panels ── */
+.panels{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+.panel.on{display:flex}
+
+.ptop{padding:12px 16px 8px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ptitle{font-size:19px;font-weight:700;color:var(--yel)}
+.btn{padding:5px 13px;border-radius:7px;border:none;cursor:pointer;font-size:12px;
+  font-weight:500;transition:all .15s}
+.btn-add{background:var(--acc);color:#fff}
+.btn-add:hover{filter:brightness(1.15)}
+.btn-csv{background:var(--card);color:var(--txt2);border:1px solid var(--brd)}
+.btn-csv:hover{color:var(--txt);border-color:var(--acc)}
+
+/* ── Stats ── */
+.stats{display:flex;gap:10px;padding:0 16px 8px;flex-shrink:0}
+.stat{background:var(--card);border:1px solid var(--brd);border-radius:7px;
+  padding:5px 12px;font-size:11px}
+.stat b{color:var(--yel);font-weight:600;margin-left:5px}
+
+/* ── Table wrap ── */
+.twrap{flex:1;overflow:auto;padding:0 16px 16px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surf)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+
+/* ── Table ── */
+table{width:100%;border-collapse:collapse;min-width:1280px}
+thead th{
+  background:var(--yel);color:#1a1200;font-weight:700;font-size:11px;
+  padding:7px 4px;text-align:center;white-space:nowrap;
+  position:sticky;top:0;z-index:5;border:1px solid rgba(0,0,0,.15)
+}
+tbody tr{border-bottom:1px solid var(--brd)}
+tbody tr:hover{background:rgba(79,142,247,.05)}
+td{padding:2px 2px;vertical-align:middle;text-align:center}
+
+/* ── Inputs ── */
+td input,td select{
+  width:100%;background:transparent;border:1px solid transparent;
+  border-radius:4px;color:var(--txt);font-size:12px;text-align:center;
+  padding:4px 3px;outline:none;font-family:inherit;transition:border-color .12s
+}
+td input:focus,td select:focus{border-color:var(--acc);background:rgba(79,142,247,.08)}
+td input[readonly]{color:var(--yel);font-weight:600;cursor:default;pointer-events:none;border-color:transparent!important}
+td input.bad{border-color:var(--red)!important;background:rgba(224,85,85,.1)!important;color:var(--red)}
+td input.sug{color:var(--txt2)}
+
+/* date & time pickers */
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:pointer}
+
+/* ── Delete btn ── */
+.dbtn{width:20px;height:20px;border-radius:50%;border:none;
+  background:rgba(224,85,85,.18);color:var(--red);cursor:pointer;
+  font-size:15px;line-height:1;display:inline-flex;align-items:center;
+  justify-content:center;transition:background .12s}
+.dbtn:hover{background:rgba(224,85,85,.45)}
+
+/* ── Footer avg row ── */
+tfoot td{padding:6px 3px;font-weight:600;font-size:12px;border-top:2px solid var(--brd)}
+.avglbl{color:var(--yel);text-align:right;padding-right:6px}
+.avgval{background:rgba(247,201,79,.12);color:var(--yel);border-radius:4px;text-align:center}
+</style>
+</head>
+<body>
+<!-- Shared datalists -->
+<datalist id="dl-cap">
+  <option value="127"><option value="152"><option value="178">
+  <option value="203"><option value="229"><option value="254">
+</datalist>
+<datalist id="dl-boy">
+  <option value="5800"><option value="6000"><option value="6400">
+</datalist>
+
+<div id="app">
+  <div class="hdr">
+    <div class="logo">⚗ Homojen Takip Sistemi</div>
+    <div class="tabs">
+      <button class="tab on" onclick="goTab(1)">1. Homojen</button>
+      <button class="tab"    onclick="goTab(2)">2. Homojen</button>
+      <button class="tab"    onclick="goTab(3)">3. Homojen</button>
+      <button class="tab"    onclick="goTab(4)">4. Homojen</button>
+    </div>
+  </div>
+  <div class="panels" id="panels"></div>
+</div>
+
+<script>
+'use strict';
+
+/* ─── Constants ──────────────────────────────────────────────────── */
+const CAP_W   = {127:34, 152:49, 178:67, 203:87, 229:111.9, 254:137};
+const CAP_OK  = new Set([127,152,178,203,229,254]);
+const STORE   = 'homojen_v2';
+const FIELDS  = ['tarih','sarzNo','giris','cikis','total','adet','cap','boy','kg','ilkEndeks','sonEndeks','gaz','sm3'];
+const HEADS   = ['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap (mm)','Boy (mm)','Kg','İlk Endeks','Son Endeks','Gaz (m³)','Sm3/ton',''];
+
+/* ─── State ──────────────────────────────────────────────────────── */
+let db   = {1:[],2:[],3:[],4:[]};
+let nid  = 1;
+
+/* ─── Storage ────────────────────────────────────────────────────── */
+function save()  { try{ localStorage.setItem(STORE, JSON.stringify({db,nid})); }catch(e){} }
+function load()  {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE)||'null');
+    if(s){ db=s.db; nid=s.nid||1; }
+  } catch(e){}
+  for(let i=1;i<=4;i++) if(!db[i]) db[i]=[];
+  // recalc on load for consistency
+  for(let i=1;i<=4;i++) db[i].forEach(calc);
+}
+
+/* ─── Formulas ───────────────────────────────────────────────────── */
+function p2(n){ return String(n).padStart(2,'0'); }
+
+function calc(r) {
+  // TOTAL = ÇIKIŞ − GİRİŞ (handle overnight)
+  if(r.giris && r.cikis){
+    const [gh,gm]=r.giris.split(':').map(Number);
+    const [ch,cm]=r.cikis.split(':').map(Number);
+    let m=(ch*60+cm)-(gh*60+gm);
+    if(m<0) m+=1440;
+    r.total=p2(Math.floor(m/60))+':'+p2(m%60);
+  } else r.total='';
+
+  // Kg
+  const w=CAP_W[+r.cap];
+  r.kg=(w&&r.boy!==''&&r.adet!=='') ? (+r.adet*+r.boy*w/1000).toFixed(3) : '';
+
+  // Gaz
+  r.gaz=(r.ilkEndeks!==''&&r.sonEndeks!=='') ? (+r.sonEndeks-+r.ilkEndeks) : '';
+
+  // Sm3/ton
+  r.sm3=(r.gaz!==''&&r.kg!==''&&+r.kg!==0) ? (+r.gaz/+r.kg*1000*1.11325).toFixed(2) : '';
+}
+
+/* ─── Next Şarj No ───────────────────────────────────────────────── */
+function nextSarz(){
+  let m=0;
+  for(let i=1;i<=4;i++) db[i].forEach(r=>{ if(+r.sarzNo>m) m=+r.sarzNo; });
+  return m>0 ? m+1 : '';
+}
+
+/* ─── DOM Helpers ────────────────────────────────────────────────── */
+function newRowObj(){
+  return {id:String(nid++), tarih:'',sarzNo:'',giris:'',cikis:'',total:'',
+          adet:'',cap:'',boy:'',kg:'',ilkEndeks:'',sonEndeks:'',gaz:'',sm3:''};
+}
+
+/* ─── Build Panel ────────────────────────────────────────────────── */
+function buildPanels(){
+  const wrap=document.getElementById('panels');
+  wrap.innerHTML='';
+  for(let h=1;h<=4;h++){
+    const div=document.createElement('div');
+    div.className='panel'+(h===1?' on':'');
+    div.id='panel-'+h;
+    div.innerHTML=`
+      <div class="ptop">
+        <span class="ptitle">${h}. Homojen</span>
+        <button class="btn btn-add" onclick="addRow(${h})">+ Satır Ekle</button>
+        <button class="btn btn-csv" onclick="doCSV(${h})">↓ CSV</button>
+      </div>
+      <div class="stats" id="stats-${h}"></div>
+      <div class="twrap">
+        <table>
+          <thead><tr>${HEADS.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
+          <tbody id="tbody-${h}"></tbody>
+          <tfoot id="tfoot-${h}">
+            <tr>
+              <td colspan="8" class="avglbl">ORTALAMA →</td>
+              <td class="avgval" id="a-kg-${h}"></td>
+              <td></td><td></td>
+              <td class="avgval" id="a-gaz-${h}"></td>
+              <td class="avgval" id="a-sm3-${h}"></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>`;
+    wrap.appendChild(div);
+
+    // event delegation for tbody
+    document.getElementById('tbody-'+h).addEventListener('click', e=>{
+      if(e.target.classList.contains('dbtn')){
+        const tr=e.target.closest('tr');
+        delRow(h, tr.dataset.rid);
+      }
+    });
+
+    db[h].forEach(r=> appendTR(h,r));
+    updateAvg(h);
+    updateStats(h);
+  }
+}
+
+/* ─── Row → TR ───────────────────────────────────────────────────── */
+function appendTR(h, r){
+  const tb=document.getElementById('tbody-'+h);
+  const tr=document.createElement('tr');
+  tr.id='tr-'+r.id;
+  tr.dataset.rid=r.id;
+  tr.dataset.h=h;
+
+  const capInv=r.cap!=='' && !CAP_OK.has(+r.cap) ? ' bad' : '';
+
+  tr.innerHTML=`
+    <td><input type="date" data-f="tarih" value="${esc(r.tarih)}" onchange="fc(this)"/></td>
+
+    <td><input type="text" inputmode="numeric" data-f="sarzNo" value="${esc(r.sarzNo)}"
+      style="width:66px"
+      onfocus="szFocus(this)" onkeydown="szKey(event,this)" onchange="fc(this)"/></td>
+
+    <td><input type="time" data-f="giris" value="${esc(r.giris)}" style="width:78px" onchange="fc(this)"/></td>
+    <td><input type="time" data-f="cikis" value="${esc(r.cikis)}" style="width:78px" onchange="fc(this)"/></td>
+    <td><input type="text" data-f="total" value="${esc(r.total)}" readonly/></td>
+
+    <td><input type="number" data-f="adet" value="${esc(r.adet)}" min="1" style="width:55px" onchange="fc(this)"/></td>
+
+    <td><input type="text" data-f="cap" list="dl-cap" value="${esc(r.cap)}"
+      class="${capInv.trim()}" style="width:68px" placeholder="Seçin"
+      oninput="capCheck(this)" onchange="fc(this)"/></td>
+
+    <td><input type="text" data-f="boy" list="dl-boy" value="${esc(r.boy)}"
+      style="width:68px" placeholder="Seçin" onchange="fc(this)"/></td>
+
+    <td><input type="text" data-f="kg"  value="${esc(r.kg)}"  readonly/></td>
+    <td><input type="number" data-f="ilkEndeks" value="${esc(r.ilkEndeks)}" style="width:82px" onchange="fc(this)"/></td>
+    <td><input type="number" data-f="sonEndeks" value="${esc(r.sonEndeks)}" style="width:82px" onchange="fc(this)"/></td>
+    <td><input type="text" data-f="gaz" value="${r.gaz===''?'':r.gaz}" readonly/></td>
+    <td><input type="text" data-f="sm3" value="${esc(r.sm3)}" readonly/></td>
+    <td><button class="dbtn" title="Satırı sil">×</button></td>`;
+
+  tb.appendChild(tr);
+}
+
+function esc(v){ return v===undefined||v===null?'':String(v).replace(/"/g,'&quot;'); }
+
+/* ─── Field Change ───────────────────────────────────────────────── */
+function fc(inp){
+  const tr=inp.closest('tr');
+  const h=+tr.dataset.h, rid=tr.dataset.rid;
+  const r=db[h].find(x=>x.id===rid);
+  if(!r) return;
+  r[inp.dataset.f]=inp.value;
+  calc(r);
+  save();
+  // update readonly cells in this TR
+  ['total','kg','gaz','sm3'].forEach(f=>{
+    const el=tr.querySelector(`[data-f="${f}"]`);
+    if(el) el.value = r[f]===undefined?'':r[f];
+  });
+  updateAvg(h);
+  updateStats(h);
+}
+
+/* ─── Cap validation ─────────────────────────────────────────────── */
+function capCheck(inp){
+  const v=inp.value.trim();
+  if(v===''){ inp.classList.remove('bad'); return; }
+  inp.classList.toggle('bad', !CAP_OK.has(+v));
+}
+
+/* ─── Şarj No suggestion ─────────────────────────────────────────── */
+function szFocus(inp){
+  if(inp.value===''){
+    const n=nextSarz();
+    if(n!=='') inp.placeholder=String(n);
+  }
+}
+function szKey(e,inp){
+  if(e.key==='Enter' && inp.value==='' && inp.placeholder){
+    e.preventDefault();
+    inp.value=inp.placeholder;
+    inp.placeholder='';
+    fc(inp);
+    const giris=inp.closest('tr').querySelector('[data-f="giris"]');
+    if(giris) giris.focus();
+  }
+}
+
+/* ─── Add / Delete ───────────────────────────────────────────────── */
+function addRow(h){
+  const r=newRowObj();
+  db[h].push(r);
+  save();
+  appendTR(h,r);
+  updateAvg(h);
+  updateStats(h);
+  const inp=document.querySelector(`#tr-${r.id} [data-f="tarih"]`);
+  if(inp) setTimeout(()=>inp.focus(),30);
+}
+
+function delRow(h,rid){
+  db[h]=db[h].filter(r=>r.id!==rid);
+  save();
+  const tr=document.getElementById('tr-'+rid);
+  if(tr) tr.remove();
+  updateAvg(h);
+  updateStats(h);
+}
+
+/* ─── Averages ───────────────────────────────────────────────────── */
+function avg(arr){ return arr.length ? arr.reduce((s,v)=>s+v,0)/arr.length : null; }
+function updateAvg(h){
+  const rows=db[h];
+  const kgV  =rows.filter(r=>r.kg!=='').map(r=>+r.kg);
+  const gazV =rows.filter(r=>r.gaz!=='').map(r=>+r.gaz);
+  const sm3V =rows.filter(r=>r.sm3!=='').map(r=>+r.sm3);
+
+  const set=(id,val,dec)=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent = val!==null ? val.toFixed(dec) : '';
+  };
+  set('a-kg-'+h,  avg(kgV),  1);
+  set('a-gaz-'+h, avg(gazV), 0);
+  set('a-sm3-'+h, avg(sm3V), 2);
+}
+
+/* ─── Stats bar ──────────────────────────────────────────────────── */
+function updateStats(h){
+  const el=document.getElementById('stats-'+h);
+  if(!el) return;
+  const rows=db[h];
+  const cnt=rows.length;
+  const adet=rows.reduce((s,r)=>s+(+r.adet||0),0);
+  const kg=rows.reduce((s,r)=>s+(+r.kg||0),0);
+  el.innerHTML=`
+    <div class="stat">Şarj Sayısı <b>${cnt}</b></div>
+    <div class="stat">Toplam Adet <b>${adet}</b></div>
+    <div class="stat">Toplam Kg <b>${kg.toFixed(1)}</b></div>`;
+}
+
+/* ─── Tab switch ─────────────────────────────────────────────────── */
+function goTab(h){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('panel-'+h).classList.add('on');
+  document.querySelectorAll('.tab')[h-1].classList.add('on');
+}
+
+/* ─── CSV Export ─────────────────────────────────────────────────── */
+function doCSV(h){
+  const hdr=['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap','Boy','Kg',
+             'İlk Endeks','Son Endeks','Gaz','Sm3/ton'];
+  const lines=[hdr.join(';')];
+  db[h].forEach(r=>lines.push(FIELDS.map(f=>r[f]===undefined?'':r[f]).join(';')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Homojen${h}_${new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')}.csv`;
+  a.click();
+}
+
+/* ─── Boot ───────────────────────────────────────────────────────── */
+load();
+buildPanels();
+</script>
+</body>
+</html>

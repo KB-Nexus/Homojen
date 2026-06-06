@@ -1,0 +1,38 @@
+{
+  "name": "homojen",
+  "version": "1.0.0",
+  "description": "Homojenizasyon Takip ve Planlama Sistemi",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "keywords": [],
+  "author": "Kenan Metal",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^36.9.5",
+    "electron-builder": "^26.15.0"
+  },
+  "build": {
+    "productName": "Homojen",
+    "appId": "com.kenanmetal.homojen",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
