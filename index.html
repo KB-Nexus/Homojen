@@ -8,94 +8,131 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0f1117;--surf:#161926;--card:#1c2033;
-  --acc:#4f8ef7;--yel:#f7c94f;--red:#e05555;--grn:#4caf50;
-  --txt:#e8eaf0;--txt2:#8b90a7;--brd:rgba(255,255,255,.07);
+  --bg:#eef3f5;--surf:#ffffff;--card:#f8fafb;--ink:#172126;--muted:#65737b;
+  --brand:#005f82;--brand2:#0b7fa5;--line:#dce5e9;--line2:#c9d7dd;
+  --warn:#f6c453;--bad:#c94747;--ok:#27845f;--shadow:0 14px 34px rgba(22,45,55,.10);
 }
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
-  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:13px}
 #app{display:flex;flex-direction:column;height:100vh}
-
-/* ── Header ── */
-.hdr{background:var(--surf);border-bottom:1px solid var(--brd);
-  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
-.logo{font-size:17px;font-weight:700;color:var(--yel);letter-spacing:-.5px}
-
-/* ── Tabs ── */
-.tabs{display:flex;gap:3px;margin-left:auto}
-.tab{padding:5px 16px;border-radius:7px;border:1px solid var(--brd);
-  background:transparent;color:var(--txt2);cursor:pointer;font-size:13px;
-  font-weight:500;transition:all .15s}
-.tab:hover{background:rgba(255,255,255,.05);color:var(--txt)}
-.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
-
-/* ── Panels ── */
-.panels{flex:1;overflow:hidden;display:flex;flex-direction:column}
-.panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+.hdr{background:var(--surf);border-bottom:1px solid var(--line);padding:10px 16px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 1px 0 rgba(255,255,255,.8)}
+.brand{display:flex;align-items:center;min-width:260px;background:#005f82;border-radius:6px;padding:6px 10px}
+.brand-logo{display:block;width:240px;height:auto;object-fit:contain}
+.actions{display:flex;gap:8px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab,.btn{border-radius:7px;border:1px solid var(--line2);cursor:pointer;font-family:inherit;
+  font-size:12px;font-weight:600;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.tab{padding:7px 15px;background:#f7fbfc;color:#4d6068}
+.tab:hover{background:#edf6f8;color:var(--brand);border-color:#b8d6df}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(0,95,130,.20)}
+.btn{padding:7px 12px;background:#fff;color:#2f4954}
+.btn:hover{border-color:#9ec7d3;background:#f2f9fb}
+.btn-pdf{background:#e9f5f8;color:var(--brand);border-color:#b9d8e1}
+.btn-csv{background:#fff;color:#38535e}
+.panels{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:14px 16px 16px}
+.panel{display:none;flex-direction:column;flex:1;overflow:hidden;background:var(--surf);
+  border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
 .panel.on{display:flex}
-
-.ptop{padding:12px 16px 8px;display:flex;align-items:center;gap:10px;flex-shrink:0}
-.ptitle{font-size:19px;font-weight:700;color:var(--yel)}
-.btn{padding:5px 13px;border-radius:7px;border:none;cursor:pointer;font-size:12px;
-  font-weight:500;transition:all .15s}
-.btn-add{background:var(--acc);color:#fff}
-.btn-add:hover{filter:brightness(1.15)}
-.btn-csv{background:var(--card);color:var(--txt2);border:1px solid var(--brd)}
-.btn-csv:hover{color:var(--txt);border-color:var(--acc)}
-
-/* ── Stats ── */
-.stats{display:flex;gap:10px;padding:0 16px 8px;flex-shrink:0}
-.stat{background:var(--card);border:1px solid var(--brd);border-radius:7px;
-  padding:5px 12px;font-size:11px}
-.stat b{color:var(--yel);font-weight:600;margin-left:5px}
-
-/* ── Table wrap ── */
-.twrap{flex:1;overflow:auto;padding:0 16px 16px}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:var(--surf)}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
-
-/* ── Table ── */
-table{width:100%;border-collapse:collapse;min-width:1280px}
-thead th{
-  background:var(--yel);color:#1a1200;font-weight:700;font-size:11px;
-  padding:7px 4px;text-align:center;white-space:nowrap;
-  position:sticky;top:0;z-index:5;border:1px solid rgba(0,0,0,.15)
+.ptop{padding:12px 14px 8px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ptitle{font-size:18px;font-weight:750;color:#22323a}
+.stats{display:flex;gap:10px;padding:0 14px 10px;flex-shrink:0;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font-size:11px;color:var(--muted)}
+.stat b{color:var(--brand);font-weight:750;margin-left:5px}
+.twrap{flex:1;overflow:auto;padding:0 14px 14px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#eef4f6}
+::-webkit-scrollbar-thumb{background:#b8cbd2;border-radius:6px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1280px}
+thead th{background:#dbeef4;color:#18323d;font-weight:750;font-size:11px;padding:8px 5px;
+  text-align:center;white-space:nowrap;position:sticky;top:0;z-index:5;border-top:1px solid #c6dde5;border-bottom:1px solid #c6dde5}
+thead th:first-child{border-left:1px solid #c6dde5;border-top-left-radius:7px}
+thead th:last-child{border-right:1px solid #c6dde5;border-top-right-radius:7px}
+tbody tr:nth-child(even){background:#fbfdfe}
+tbody tr:hover{background:#edf7fa}
+td{padding:3px 3px;vertical-align:middle;text-align:center;border-bottom:1px solid #e7eef1}
+td input,td select{width:100%;background:#fff;border:1px solid transparent;border-radius:5px;color:var(--ink);
+  font-size:12px;text-align:center;padding:6px 4px;outline:none;font-family:inherit;transition:border-color .12s,box-shadow .12s,background .12s}
+td input:focus,td select:focus{border-color:var(--brand2);box-shadow:0 0 0 2px rgba(11,127,165,.13);background:#fff}
+td input:-webkit-autofill,td input:-webkit-autofill:hover,td input:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:var(--ink)!important}
+td input[list]::-webkit-calendar-picker-indicator{opacity:0}
+td input[readonly]:not(.sug){color:var(--brand);font-weight:700;cursor:default;pointer-events:none;background:#f8fbfc}
+td input.sug{color:#7b8990!important;font-style:italic;font-weight:500!important;border-color:#9ec7d3!important;background:#f2f9fb!important}
+td input.bad{border-color:var(--bad)!important;background:#fff5f5!important;color:var(--bad)}
+td input.warn{border-color:var(--bad)!important;background:#fff0f0!important;color:#b83232!important;font-weight:800}
+.dbtn{width:24px;height:24px;border-radius:50%;border:none;background:#ffe9e9;color:var(--bad);
+  cursor:pointer;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.dbtn:hover{background:#ffd5d5}
+.pick-wrap{display:flex;align-items:center;gap:3px}
+.pick-wrap input[type=text]{flex:1;min-width:0}
+.pick-btn{width:24px;height:24px;border:1px solid #c7d8de;border-radius:5px;background:#f4fafb;color:var(--brand);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;line-height:1}
+.pick-btn:hover{background:#e6f4f8;border-color:#9fc8d3}
+.cal-pop{position:fixed;z-index:1000;background:#fff;border:1px solid var(--line2);border-radius:8px;
+  box-shadow:0 10px 28px rgba(15,33,40,.22);padding:8px;width:220px;font-size:12px;color:#14333f}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-nav{width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;background:#f4fafb;color:var(--brand);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.cal-nav:hover{background:#e6f4f8}
+.cal-title{font-weight:700}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-dow{color:#7b8990;font-size:10px;font-weight:700;padding:2px 0}
+.cal-day{padding:4px 0;border-radius:5px;cursor:pointer}
+.cal-day:hover{background:#e6f4f8}
+.cal-day.out{color:#c3d1d6}
+.cal-day.today{outline:1px solid #9fc8d3}
+.cal-day.sel{background:var(--brand);color:#fff;font-weight:700}
+.tfoot-gap td{height:48px;border:none!important;background:transparent}
+tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var(--line)}
+.avglbl{color:#3c5058;text-align:right;padding-right:8px}
+.avgval{background:#e9f5f8;color:var(--brand);border-radius:5px;text-align:center}
+.add-row-td{padding:8px;text-align:center;color:var(--brand)!important;cursor:pointer;font-size:19px;
+  font-weight:700!important;border:1.5px dashed #aacbd5!important;border-top:none!important;background:#f8fcfd}
+.add-row-td:hover{background:#edf8fb;border-color:var(--brand)!important}
+.periodbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-top:1px solid var(--line);flex-shrink:0;overflow-x:auto}
+.period-label{font-size:11px;font-weight:700;color:#596b73;text-transform:uppercase}
+.year-pick,.month-pick{width:86px;border:1px solid var(--line2);background:#fff;color:#14333f;border-radius:6px;
+  padding:6px 8px;font-size:12px;font-weight:800;text-align:center;outline:none}
+.month-pick{width:128px}
+.year-pick:focus,.month-pick:focus{border-color:#8dbbc8;box-shadow:0 0 0 2px rgba(11,127,165,.12)}
+.period-spacer{flex:1}
+.date-out{border-color:#c94747!important;background:#fff0f0!important;color:#b83232!important;box-shadow:0 0 0 2px rgba(201,71,71,.10)!important}
+.confirm-backdrop{position:fixed;inset:0;background:rgba(15,33,40,.22);display:flex;align-items:center;justify-content:center;z-index:50}
+.confirm-box{width:320px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 50px rgba(20,45,55,.22);padding:16px}
+.confirm-title{font-size:15px;font-weight:800;color:#1d3038;margin-bottom:8px}
+.confirm-text{font-size:13px;color:#5b6d75;margin-bottom:16px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+.confirm-actions button{border:1px solid var(--line2);border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#374f59}
+.confirm-actions .danger{background:#ffecec;border-color:#efb5b5;color:#b83232}
+#print-area{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff;margin:0;padding:0}
+  #app{display:none!important}
+  #print-area{display:block!important;color:#1d2428;font-family:Arial,sans-serif;font-size:9.5px}
+  .pr-page{page-break-after:always;page-break-inside:avoid}
+  .pr-page:last-child{page-break-after:avoid}
+  .pr-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #005f82;padding-bottom:4px;margin-bottom:5px}
+  .pr-brand{display:flex;align-items:center;gap:8px}
+  .pr-logo-box{background:#005f82;border-radius:5px;padding:3px 6px}
+  .pr-logo{display:block;width:140px;height:auto;object-fit:contain}
+  .pr-title{font-size:15px;font-weight:800;color:#005f82;letter-spacing:.2px}
+  .pr-sub{font-size:9px;color:#5e6b72;margin-top:1px}
+  .pr-date{font-size:9px;color:#5e6b72;text-align:right}
+  .pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0}
+  .pr-stat{border:1px solid #d6e3e8;background:#f5fafb;border-radius:4px;padding:3px 6px}
+  .pr-stat span{display:block;color:#65737b;font-size:7.5px}
+  .pr-stat b{display:block;color:#0d3442;font-size:11px;margin-top:1px}
+  .pr-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .pr-table th{background:#dceff5;color:#12303b;padding:4px 3px;font-size:8.5px;border:1px solid #aac7d0;text-align:center}
+  .pr-table td{border:1px solid #d7e2e6;padding:3px 3px;text-align:center;font-size:8.5px;color:#1d2428;line-height:1.2}
+  .pr-table tr:nth-child(even) td{background:#f8fbfc}
+  .pr-empty{padding:12px!important;color:#6d7b82!important;background:#fbfdfe!important}
 }
-tbody tr{border-bottom:1px solid var(--brd)}
-tbody tr:hover{background:rgba(79,142,247,.05)}
-td{padding:2px 2px;vertical-align:middle;text-align:center}
-
-/* ── Inputs ── */
-td input,td select{
-  width:100%;background:transparent;border:1px solid transparent;
-  border-radius:4px;color:var(--txt);font-size:12px;text-align:center;
-  padding:4px 3px;outline:none;font-family:inherit;transition:border-color .12s
-}
-td input:focus,td select:focus{border-color:var(--acc);background:rgba(79,142,247,.08)}
-td input[readonly]{color:var(--yel);font-weight:600;cursor:default;pointer-events:none;border-color:transparent!important}
-td input.bad{border-color:var(--red)!important;background:rgba(224,85,85,.1)!important;color:var(--red)}
-td input.sug{color:var(--txt2)}
-
-/* date & time pickers */
-input[type=date]::-webkit-calendar-picker-indicator,
-input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:pointer}
-
-/* ── Delete btn ── */
-.dbtn{width:20px;height:20px;border-radius:50%;border:none;
-  background:rgba(224,85,85,.18);color:var(--red);cursor:pointer;
-  font-size:15px;line-height:1;display:inline-flex;align-items:center;
-  justify-content:center;transition:background .12s}
-.dbtn:hover{background:rgba(224,85,85,.45)}
-
-/* ── Footer avg row ── */
-tfoot td{padding:6px 3px;font-weight:600;font-size:12px;border-top:2px solid var(--brd)}
-.avglbl{color:var(--yel);text-align:right;padding-right:6px}
-.avgval{background:rgba(247,201,79,.12);color:var(--yel);border-radius:4px;text-align:center}
 </style>
 </head>
 <body>
-<!-- Shared datalists -->
+<div id="print-area"></div>
 <datalist id="dl-cap">
   <option value="127"><option value="152"><option value="178">
   <option value="203"><option value="229"><option value="254">
@@ -106,103 +143,217 @@ tfoot td{padding:6px 3px;font-weight:600;font-size:12px;border-top:2px solid var
 
 <div id="app">
   <div class="hdr">
-    <div class="logo">⚗ Homojen Takip Sistemi</div>
+    <div class="brand">
+      <img class="brand-logo" src="logo.png" alt="Kenan Metal">
+    </div>
+    <div class="actions">
+      <button class="btn btn-pdf" onclick="doPrint()">Yazdır</button>
+      <button class="btn btn-pdf" onclick="doSavePDF()">PDF Kaydet</button>
+      <button class="btn btn-pdf" onclick="doBackup()">Yedek Al</button>
+      <button class="btn btn-pdf" onclick="doRestore()">Yedekten Geri Yükle</button>
+      <button class="btn btn-pdf" onclick="doExportData()">Verileri Dışa Aktar</button>
+    </div>
     <div class="tabs">
       <button class="tab on" onclick="goTab(1)">1. Homojen</button>
-      <button class="tab"    onclick="goTab(2)">2. Homojen</button>
-      <button class="tab"    onclick="goTab(3)">3. Homojen</button>
-      <button class="tab"    onclick="goTab(4)">4. Homojen</button>
+      <button class="tab" onclick="goTab(2)">2. Homojen</button>
+      <button class="tab" onclick="goTab(3)">3. Homojen</button>
+      <button class="tab" onclick="goTab(4)">4. Homojen</button>
     </div>
   </div>
   <div class="panels" id="panels"></div>
+  <div class="periodbar" id="periodbar"></div>
 </div>
 
 <script>
 'use strict';
 
-/* ─── Constants ──────────────────────────────────────────────────── */
-const CAP_W   = {127:34, 152:49, 178:67, 203:87, 229:111.9, 254:137};
-const CAP_OK  = new Set([127,152,178,203,229,254]);
-const STORE   = 'homojen_v2';
-const FIELDS  = ['tarih','sarzNo','giris','cikis','total','adet','cap','boy','kg','ilkEndeks','sonEndeks','gaz','sm3'];
-const HEADS   = ['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap (mm)','Boy (mm)','Kg','İlk Endeks','Son Endeks','Gaz (m³)','Sm3/ton',''];
+const CAP_W = {127:34, 152:49, 178:67, 203:87, 229:111.9, 254:137};
+const CAP_OK = new Set([127,152,178,203,229,254]);
+const BOY_OK = new Set(['5800','6000','6400']);
+const STORE = 'homojen_v3';
+const LEGACY_STORE = 'homojen_v2';
+const FIELDS = ['tarih','sarzNo','giris','cikis','total','adet','cap','boy','kg','ilkEndeks','sonEndeks','gaz','sm3'];
+const HEADS = ['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap (mm)','Boy (mm)','Kg','İlk Endeks','Son Endeks','Gaz (m³)','Sm3/ton',''];
+const MONTHS = ['OCAK','ŞUBAT','MART','NİSAN','MAYIS','HAZİRAN','TEMMUZ','AĞUSTOS','EYLÜL','EKİM','KASIM','ARALIK'];
 
-/* ─── State ──────────────────────────────────────────────────────── */
-let db   = {1:[],2:[],3:[],4:[]};
-let nid  = 1;
+let periods = {};
+let db = {1:[],2:[],3:[],4:[]};
+let nid = 1;
+let _navKeyPressed = false;
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth()+1;
+let _saveErrorShown = false;
+let capFilters = {1:'',2:'',3:'',4:''};
+function resetCapFilters(){ capFilters={1:'',2:'',3:'',4:''}; }
 
-/* ─── Storage ────────────────────────────────────────────────────── */
-function save()  { try{ localStorage.setItem(STORE, JSON.stringify({db,nid})); }catch(e){} }
-function load()  {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE)||'null');
-    if(s){ db=s.db; nid=s.nid||1; }
-  } catch(e){}
-  for(let i=1;i<=4;i++) if(!db[i]) db[i]=[];
-  // recalc on load for consistency
+function emptyDb(){ return {1:[],2:[],3:[],4:[]}; }
+function periodKey(y=currentYear,m=currentMonth){ return `${y}-${p2(m)}`; }
+function ensurePeriod(y=currentYear,m=currentMonth){
+  const key=periodKey(y,m);
+  if(!periods[key]) periods[key]=emptyDb();
+  for(let i=1;i<=4;i++) if(!periods[key][i]) periods[key][i]=[];
+  return periods[key];
+}
+function dataSnapshot(){ return {periods,nid,currentYear,currentMonth}; }
+async function save(){
+  const data=dataSnapshot();
+  if(window.electronAPI && window.electronAPI.saveData){
+    const res=await window.electronAPI.saveData(data);
+    if(res && res.error){
+      console.error(res.error);
+      if(!_saveErrorShown){
+        _saveErrorShown=true;
+        alert(res.error);
+      }
+    } else {
+      _saveErrorShown=false;
+    }
+  }
+}
+async function load(){
+  let s=null;
+  try{
+    if(window.electronAPI && window.electronAPI.loadData){
+      const res=await window.electronAPI.loadData();
+      if(res && res.success) s=res.data;
+      else if(res && res.error){
+        console.error(res.error);
+        alert(res.error);
+      }
+    }
+    if(!s){
+      try{ s = JSON.parse(localStorage.getItem(STORE)||'null'); }catch(e){}
+      if(!s){
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_STORE)||'null');
+        if(legacy && legacy.db){
+          s={periods:{[periodKey()]:legacy.db},nid:legacy.nid||1,currentYear,currentMonth};
+        }
+      }
+      if(s) setTimeout(()=>save(),0);
+    }
+    if(s){
+      periods=s.periods||{};
+      nid=s.nid||1;
+      currentYear=s.currentYear||currentYear;
+      currentMonth=s.currentMonth||currentMonth;
+    }
+  }catch(e){ console.error(e); }
+  db=ensurePeriod();
   for(let i=1;i<=4;i++) db[i].forEach(calc);
+  syncNextId();
+}
+function syncNextId(){
+  let maxId=0;
+  Object.values(periods).forEach(period=>{
+    for(let i=1;i<=4;i++){
+      (period[i]||[]).forEach(r=>{
+        const id=parseInt(r.id,10);
+        if(Number.isFinite(id) && id>maxId) maxId=id;
+      });
+    }
+  });
+  if(nid<=maxId) nid=maxId+1;
 }
 
-/* ─── Formulas ───────────────────────────────────────────────────── */
 function p2(n){ return String(n).padStart(2,'0'); }
-
-function calc(r) {
-  // TOTAL = ÇIKIŞ − GİRİŞ (handle overnight)
+function calc(r){
   if(r.giris && r.cikis){
-    const [gh,gm]=r.giris.split(':').map(Number);
-    const [ch,cm]=r.cikis.split(':').map(Number);
-    let m=(ch*60+cm)-(gh*60+gm);
-    if(m<0) m+=1440;
-    r.total=p2(Math.floor(m/60))+':'+p2(m%60);
+    const [gh,gm]=normalizeTime(r.giris).split(':').map(Number);
+    const [ch,cm]=normalizeTime(r.cikis).split(':').map(Number);
+    if(!Number.isNaN(gh) && !Number.isNaN(gm) && !Number.isNaN(ch) && !Number.isNaN(cm)){
+      let m=(ch*60+cm)-(gh*60+gm);
+      if(m<0) m+=1440;
+      r.total=p2(Math.floor(m/60))+':'+p2(m%60);
+    }
   } else r.total='';
-
-  // Kg
   const w=CAP_W[+r.cap];
-  r.kg=(w&&r.boy!==''&&r.adet!=='') ? (+r.adet*+r.boy*w/1000).toFixed(3) : '';
-
-  // Gaz
+  r.kg=(w&&r.boy!==''&&r.adet!=='') ? String(Math.round(+r.adet*+r.boy*w/1000)) : '';
   r.gaz=(r.ilkEndeks!==''&&r.sonEndeks!=='') ? (+r.sonEndeks-+r.ilkEndeks) : '';
-
-  // Sm3/ton
   r.sm3=(r.gaz!==''&&r.kg!==''&&+r.kg!==0) ? (+r.gaz/+r.kg*1000*1.11325).toFixed(2) : '';
 }
+function fmtKg(v){
+  if(v===''||v===undefined||v===null) return '';
+  const n=Number(String(v).replace(/\./g,''));
+  return Number.isFinite(n) ? n.toLocaleString('tr-TR') : String(v);
+}
+function numKg(v){ return Number(String(v||0).replace(/\./g,'')) || 0; }
+function duplicateSarzSet(){
+  const counts={};
+  for(let h=1;h<=4;h++){
+    (db[h]||[]).forEach(r=>{
+      const v=String(r.sarzNo||'').trim();
+      if(v) counts[v]=(counts[v]||0)+1;
+    });
+  }
+  return new Set(Object.keys(counts).filter(k=>counts[k]>1));
+}
+function refreshWarnings(){
+  const dupes=duplicateSarzSet();
+  document.querySelectorAll('tbody tr').forEach(tr=>{
+    const h=+tr.dataset.h;
+    const r=(db[h]||[]).find(x=>x.id===tr.dataset.rid);
+    if(!r) return;
+    const sarz=tr.querySelector('[data-f="sarzNo"]');
+    if(sarz) sarz.classList.toggle('warn', String(r.sarzNo||'').trim()!=='' && dupes.has(String(r.sarzNo).trim()));
+    ['gaz','sm3'].forEach(f=>{
+      const el=tr.querySelector(`[data-f="${f}"]`);
+      if(el) el.classList.toggle('warn', r[f]!=='' && Number(r[f])<0);
+    });
+  });
+}
+function indexDiffFor(h){
+  const values=[];
+  (db[h]||[]).forEach(r=>{
+    ['ilkEndeks','sonEndeks'].forEach(f=>{
+      if(r[f]!=='' && r[f]!==undefined && r[f]!==null){
+        const n=Number(r[f]);
+        if(Number.isFinite(n)) values.push(n);
+      }
+    });
+  });
+  return values.length>=2 ? Math.max(...values)-Math.min(...values) : 0;
+}
+function totalIndexDiff(){
+  let total=0;
+  for(let h=1;h<=4;h++) total+=indexDiffFor(h);
+  return total;
+}
+function fmtNum(v){ return Number(v||0).toLocaleString('tr-TR'); }
 
-/* ─── Next Şarj No ───────────────────────────────────────────────── */
 function nextSarz(){
   let m=0;
   for(let i=1;i<=4;i++) db[i].forEach(r=>{ if(+r.sarzNo>m) m=+r.sarzNo; });
-  return m>0 ? m+1 : '';
+  return m>0 ? m+1 : 1;
 }
-
-/* ─── DOM Helpers ────────────────────────────────────────────────── */
 function newRowObj(){
   return {id:String(nid++), tarih:'',sarzNo:'',giris:'',cikis:'',total:'',
           adet:'',cap:'',boy:'',kg:'',ilkEndeks:'',sonEndeks:'',gaz:'',sm3:''};
 }
 
-/* ─── Build Panel ────────────────────────────────────────────────── */
 function buildPanels(){
   const wrap=document.getElementById('panels');
+  const activeBefore=document.querySelector('.panel.on');
+  const activeH=activeBefore ? parseInt(activeBefore.id.split('-')[1],10) : 1;
   wrap.innerHTML='';
   for(let h=1;h<=4;h++){
     const div=document.createElement('div');
-    div.className='panel'+(h===1?' on':'');
+    div.className='panel'+(h===activeH?' on':'');
     div.id='panel-'+h;
     div.innerHTML=`
       <div class="ptop">
         <span class="ptitle">${h}. Homojen</span>
-        <button class="btn btn-add" onclick="addRow(${h})">+ Satır Ekle</button>
-        <button class="btn btn-csv" onclick="doCSV(${h})">↓ CSV</button>
+        <button class="btn btn-csv" onclick="doCSV(${h})">CSV</button>
       </div>
       <div class="stats" id="stats-${h}"></div>
       <div class="twrap">
         <table>
-          <thead><tr>${HEADS.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
+          <thead><tr>${HEADS.map((t,i)=>i===6?`<th>${t}<br><input type="text" id="cap-filter-${h}" placeholder="filtrele" style="width:58px;font-size:10px;font-weight:400;border:1px solid #b0cdd6;border-radius:4px;padding:2px 4px;margin-top:3px;text-align:center;background:#fff;color:#14333f;outline:none" oninput="applyCapFilter(${h},this.value)" value="${capFilters[h]||''}"></th>`:`<th>${t}</th>`).join('')}</tr></thead>
           <tbody id="tbody-${h}"></tbody>
-          <tfoot id="tfoot-${h}">
+          <tfoot>
+            <tr><td colspan="14" class="add-row-td" onclick="addRow(${h})">+</td></tr>
+            <tr class="tfoot-gap"><td colspan="14"></td></tr>
             <tr>
-              <td colspan="8" class="avglbl">ORTALAMA →</td>
-              <td class="avgval" id="a-kg-${h}"></td>
+              <td colspan="9" class="avglbl">ORTALAMA</td>
               <td></td><td></td>
               <td class="avgval" id="a-gaz-${h}"></td>
               <td class="avgval" id="a-sm3-${h}"></td>
@@ -212,64 +363,65 @@ function buildPanels(){
         </table>
       </div>`;
     wrap.appendChild(div);
-
-    // event delegation for tbody
     document.getElementById('tbody-'+h).addEventListener('click', e=>{
       if(e.target.classList.contains('dbtn')){
         const tr=e.target.closest('tr');
-        delRow(h, tr.dataset.rid);
+        delRow(h, tr.dataset.rid, tr);
       }
     });
-
-    db[h].forEach(r=> appendTR(h,r));
+    db[h].forEach(r=>appendTR(h,r));
     updateAvg(h);
-    updateStats(h);
+    updateAllStats();
   }
+  refreshWarnings();
+  reapplyAllCapFilters();
 }
 
-/* ─── Row → TR ───────────────────────────────────────────────────── */
-function appendTR(h, r){
+function appendTR(h,r){
   const tb=document.getElementById('tbody-'+h);
   const tr=document.createElement('tr');
   tr.id='tr-'+r.id;
   tr.dataset.rid=r.id;
   tr.dataset.h=h;
-
   const capInv=r.cap!=='' && !CAP_OK.has(+r.cap) ? ' bad' : '';
-
+  const dateInv=r.tarih!=='' && !isDateInCurrentPeriod(r.tarih) ? ' date-out' : '';
+  const dupes=duplicateSarzSet();
+  const sarzWarn=String(r.sarzNo||'').trim()!=='' && dupes.has(String(r.sarzNo).trim()) ? ' warn' : '';
+  const gazWarn=r.gaz!=='' && Number(r.gaz)<0 ? ' warn' : '';
+  const sm3Warn=r.sm3!=='' && Number(r.sm3)<0 ? ' warn' : '';
   tr.innerHTML=`
-    <td><input type="date" data-f="tarih" value="${esc(r.tarih)}" onchange="fc(this)"/></td>
-
-    <td><input type="text" inputmode="numeric" data-f="sarzNo" value="${esc(r.sarzNo)}"
-      style="width:66px"
-      onfocus="szFocus(this)" onkeydown="szKey(event,this)" onchange="fc(this)"/></td>
-
-    <td><input type="time" data-f="giris" value="${esc(r.giris)}" style="width:78px" onchange="fc(this)"/></td>
-    <td><input type="time" data-f="cikis" value="${esc(r.cikis)}" style="width:78px" onchange="fc(this)"/></td>
+    <td><div class="pick-wrap">
+      <input type="text" inputmode="numeric" data-f="tarih" class="${dateInv.trim()}" value="${esc(displayDate(r.tarih))}" placeholder="gg.aa.yyyy"
+        style="width:96px" onfocus="sel(this)" oninput="dateInput(this)" onblur="dateBlur(this)" onkeydown="dateKey(event,this)"/>
+      <button type="button" class="pick-btn" tabindex="-1" title="Tarih seç" onclick="openPicker(this,'date')">▾</button>
+    </div></td>
+    <td><input type="text" inputmode="numeric" data-f="sarzNo" class="${sarzWarn.trim()}" value="${esc(r.sarzNo)}" style="width:66px"
+      onfocus="szFocus(this)" onblur="szBlur(this)" onkeydown="szKey(event,this)" onchange="fc(this)"/></td>
+    <td><input type="text" inputmode="numeric" data-f="giris" value="${esc(r.giris)}" placeholder="ssdd" style="width:72px"
+      maxlength="5" onfocus="sel(this)" oninput="timeInput(this,'cikis')" onblur="timeBlur(this,'cikis')" onkeydown="timeKey(event,this,'cikis')"/></td>
+    <td><input type="text" inputmode="numeric" data-f="cikis" value="${esc(r.cikis)}" placeholder="ssdd" style="width:72px"
+      maxlength="5" onfocus="sel(this)" oninput="timeInput(this,'adet')" onblur="timeBlur(this,'adet')" onkeydown="timeKey(event,this,'adet')"/></td>
     <td><input type="text" data-f="total" value="${esc(r.total)}" readonly/></td>
-
-    <td><input type="number" data-f="adet" value="${esc(r.adet)}" min="1" style="width:55px" onchange="fc(this)"/></td>
-
-    <td><input type="text" data-f="cap" list="dl-cap" value="${esc(r.cap)}"
-      class="${capInv.trim()}" style="width:68px" placeholder="Seçin"
-      oninput="capCheck(this)" onchange="fc(this)"/></td>
-
-    <td><input type="text" data-f="boy" list="dl-boy" value="${esc(r.boy)}"
-      style="width:68px" placeholder="Seçin" onchange="fc(this)"/></td>
-
-    <td><input type="text" data-f="kg"  value="${esc(r.kg)}"  readonly/></td>
-    <td><input type="number" data-f="ilkEndeks" value="${esc(r.ilkEndeks)}" style="width:82px" onchange="fc(this)"/></td>
-    <td><input type="number" data-f="sonEndeks" value="${esc(r.sonEndeks)}" style="width:82px" onchange="fc(this)"/></td>
-    <td><input type="text" data-f="gaz" value="${r.gaz===''?'':r.gaz}" readonly/></td>
-    <td><input type="text" data-f="sm3" value="${esc(r.sm3)}" readonly/></td>
+    <td><input type="text" inputmode="numeric" data-f="adet" value="${esc(r.adet)}" style="width:55px" onfocus="sel(this)"
+      onchange="fc(this)" onkeydown="navKey(event,this,'cap')"/></td>
+    <td><input type="text" data-f="cap" list="dl-cap" value="${esc(r.cap)}" class="${capInv.trim()}" style="width:68px" placeholder="Seçin" onfocus="sel(this)"
+      oninput="capCheck(this)" onchange="capChange(this)" onkeydown="navKey(event,this,'boy')"/></td>
+    <td><input type="text" data-f="boy" list="dl-boy" value="${esc(r.boy)}" style="width:68px" placeholder="Seçin" onfocus="sel(this)"
+      onchange="boyChange(this)" onkeydown="navKey(event,this,'ilkEndeks')"/></td>
+    <td><input type="text" data-f="kg" value="${esc(fmtKg(r.kg))}" readonly/></td>
+    <td><input type="text" inputmode="numeric" data-f="ilkEndeks" value="${esc(r.ilkEndeks)}" style="width:82px" onfocus="sel(this)"
+      onchange="fc(this)" onkeydown="navKey(event,this,'sonEndeks')"/></td>
+    <td><input type="text" inputmode="numeric" data-f="sonEndeks" value="${esc(r.sonEndeks)}" style="width:82px" onfocus="sel(this)"
+      onchange="fc(this)" onkeydown="navKey(event,this,null)"/></td>
+    <td><input type="text" data-f="gaz" class="${gazWarn.trim()}" value="${r.gaz===''?'':r.gaz}" readonly/></td>
+    <td><input type="text" data-f="sm3" class="${sm3Warn.trim()}" value="${esc(r.sm3)}" readonly/></td>
     <td><button class="dbtn" title="Satırı sil">×</button></td>`;
-
   tb.appendChild(tr);
+  return tr;
 }
 
 function esc(v){ return v===undefined||v===null?'':String(v).replace(/"/g,'&quot;'); }
-
-/* ─── Field Change ───────────────────────────────────────────────── */
+function sel(inp){ setTimeout(()=>inp.select && inp.select(),0); }
 function fc(inp){
   const tr=inp.closest('tr');
   const h=+tr.dataset.h, rid=tr.dataset.rid;
@@ -278,116 +430,609 @@ function fc(inp){
   r[inp.dataset.f]=inp.value;
   calc(r);
   save();
-  // update readonly cells in this TR
+  if(inp.dataset.f==='tarih') validateDateInput(inp);
   ['total','kg','gaz','sm3'].forEach(f=>{
     const el=tr.querySelector(`[data-f="${f}"]`);
-    if(el) el.value = r[f]===undefined?'':r[f];
+    if(el) el.value = f==='kg' ? fmtKg(r[f]) : (r[f]===undefined?'':r[f]);
   });
   updateAvg(h);
-  updateStats(h);
+  updateAllStats();
+  refreshWarnings();
+  buildPeriodBar();
 }
 
-/* ─── Cap validation ─────────────────────────────────────────────── */
+function displayDate(v){
+  if(!v) return '';
+  const iso=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(iso) return `${iso[3]}.${iso[2]}.${iso[1]}`;
+  return String(v);
+}
+function dateToIso(v){
+  const n=normalizeDate(v);
+  const m=n.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+}
+function normalizeDate(v){
+  const s=String(v).trim();
+  let m=s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
+  if(m) return `${m[1]}.${m[2]}.${m[3]}`;
+  m=s.match(/^(\d{2})(\d{2})(\d{4})$/);
+  if(m) return `${m[1]}.${m[2]}.${m[3]}`;
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return `${m[3]}.${m[2]}.${m[1]}`;
+  return s;
+}
+function suggestedDateFromDay(v){
+  const day=String(v).trim();
+  if(!/^\d{1,2}$/.test(day)) return '';
+  const d=+day;
+  const dt=new Date(currentYear,currentMonth-1,d);
+  if(dt.getFullYear()!==currentYear || dt.getMonth()!==currentMonth-1 || dt.getDate()!==d) return '';
+  return `${p2(d)}.${p2(currentMonth)}.${currentYear}`;
+}
+function isCompleteDate(v){
+  const n=normalizeDate(v);
+  const m=n.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if(!m) return false;
+  const d=+m[1], mo=+m[2], y=+m[3];
+  const dt=new Date(y,mo-1,d);
+  return dt.getFullYear()===y && dt.getMonth()===mo-1 && dt.getDate()===d;
+}
+function isDateInCurrentPeriod(v){
+  const n=normalizeDate(v);
+  const m=n.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  return !!m && +m[2]===currentMonth && +m[3]===currentYear;
+}
+function validateDateInput(inp){
+  const value=inp.value.trim();
+  inp.classList.toggle('date-out', value!=='' && isCompleteDate(value) && !isDateInCurrentPeriod(value));
+}
+function dateInput(inp){
+  if(inp.classList.contains('sug')) return;
+  const suggested=suggestedDateFromDay(inp.value);
+  if(suggested && inp.value.length>=2){
+    inp.value=suggested;
+    inp.classList.add('sug');
+    return;
+  }
+  if(isCompleteDate(inp.value)){
+    inp.value=normalizeDate(inp.value);
+    fc(inp);
+    focusField(inp,'sarzNo');
+  } else {
+    validateDateInput(inp);
+  }
+}
+function dateBlur(inp){
+  if(inp.classList.contains('sug')){
+    inp.value='';
+    inp.classList.remove('sug');
+  }
+  if(inp.value) inp.value=normalizeDate(inp.value);
+  fc(inp);
+  validateDateInput(inp);
+}
+function dateKey(e,inp){
+  if(arrowMove(e,inp)) return;
+  if(e.key==='Tab'||e.key==='Enter'){
+    e.preventDefault();
+    inp.classList.remove('sug');
+    const suggested=suggestedDateFromDay(inp.value);
+    if(suggested) inp.value=suggested;
+    if(inp.value) inp.value=normalizeDate(inp.value);
+    fc(inp);
+    validateDateInput(inp);
+    if(isCompleteDate(inp.value)) focusField(inp,'sarzNo');
+  } else if(e.key==='Escape' && inp.classList.contains('sug')){
+    e.preventDefault();
+    inp.value='';
+    inp.classList.remove('sug');
+  } else if(inp.classList.contains('sug') && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    inp.classList.remove('sug');
+    inp.value=e.key;
+  }
+}
+
+function normalizeTime(v){
+  const s=String(v).trim();
+  let m=s.match(/^(\d{1,2}):(\d{2})$/);
+  if(m) return `${p2(+m[1])}:${m[2]}`;
+  const digits=s.replace(/\D/g,'');
+  if(digits.length===4) return `${digits.slice(0,2)}:${digits.slice(2)}`;
+  if(digits.length===3) return `0${digits.slice(0,1)}:${digits.slice(1)}`;
+  return s;
+}
+function isCompleteTime(v){
+  const n=normalizeTime(v);
+  const m=n.match(/^(\d{2}):(\d{2})$/);
+  return !!m && +m[1] < 24 && +m[2] < 60;
+}
+function timeInput(inp,nextField){
+  const digits=inp.value.replace(/\D/g,'').slice(0,4);
+  if(inp.value !== digits && !inp.value.includes(':')) inp.value=digits;
+  if(digits.length===4){
+    const formatted=`${digits.slice(0,2)}:${digits.slice(2)}`;
+    if(isCompleteTime(formatted)){
+      inp.value=formatted;
+      fc(inp);
+      focusField(inp,nextField);
+    }
+  }
+}
+function timeBlur(inp,nextField){
+  if(inp.value) inp.value=normalizeTime(inp.value);
+  fc(inp);
+}
+function timeKey(e,inp,nextField){
+  if(arrowMove(e,inp)) return;
+  if(e.key==='Tab'||e.key==='Enter'){
+    e.preventDefault();
+    if(inp.value) inp.value=normalizeTime(inp.value);
+    fc(inp);
+    focusField(inp,nextField);
+  }
+}
+let calPop=null;
+function closeCalendar(){
+  if(calPop){ calPop.remove(); calPop=null; }
+  document.removeEventListener('mousedown',calOutsideClick,true);
+}
+function calOutsideClick(e){
+  if(calPop && !calPop.contains(e.target)) closeCalendar();
+}
+function openPicker(btn,type){
+  closeCalendar();
+  const wrap=btn.closest('.pick-wrap');
+  const text=wrap.querySelector('input[type="text"]');
+  const iso=dateToIso(text.value);
+  const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const today=new Date();
+  let vy = m ? +m[1] : today.getFullYear();
+  let vm = m ? +m[2] : today.getMonth()+1;
+  const selDay = m ? +m[3] : null;
+  renderCalendar(btn,text,vy,vm,selDay);
+}
+function renderCalendar(btn,text,vy,vm,selDay){
+  closeCalendar();
+  const pop=document.createElement('div');
+  pop.className='cal-pop';
+  const dows=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  const first=new Date(vy,vm-1,1);
+  const startOffset=(first.getDay()+6)%7;
+  const daysInMonth=new Date(vy,vm,0).getDate();
+  const prevDays=new Date(vy,vm-1,0).getDate();
+  const today=new Date();
+  let cells='';
+  for(let i=0;i<startOffset;i++){
+    const d=prevDays-startOffset+1+i;
+    cells+=`<div class="cal-day out">${d}</div>`;
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday = today.getFullYear()===vy && today.getMonth()===vm-1 && today.getDate()===d;
+    const isSel = selDay===d;
+    cells+=`<div class="cal-day${isToday?' today':''}${isSel?' sel':''}" onclick="calPick(${vy},${vm},${d})">${d}</div>`;
+  }
+  const totalCells=startOffset+daysInMonth;
+  const trailing=(7-(totalCells%7))%7;
+  for(let d=1;d<=trailing;d++){
+    cells+=`<div class="cal-day out">${d}</div>`;
+  }
+  pop.innerHTML=`
+    <div class="cal-head">
+      <span class="cal-nav" onclick="calNav(${vy},${vm},-1)">‹</span>
+      <span class="cal-title">${MONTHS[vm-1]} ${vy}</span>
+      <span class="cal-nav" onclick="calNav(${vy},${vm},1)">›</span>
+    </div>
+    <div class="cal-grid">${dows.map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells}</div>`;
+  document.body.appendChild(pop);
+  calPop=pop;
+  calPop._btn=btn; calPop._text=text; calPop._vy=vy; calPop._vm=vm; calPop._selDay=selDay;
+  const rect=btn.getBoundingClientRect();
+  const popH=pop.offsetHeight, popW=pop.offsetWidth;
+  let top = rect.bottom+4;
+  if(top+popH > window.innerHeight-8) top = rect.top-popH-4;
+  if(top<8) top=8;
+  let left = rect.left;
+  if(left+popW > window.innerWidth-8) left = window.innerWidth-8-popW;
+  if(left<8) left=8;
+  pop.style.top=top+'px';
+  pop.style.left=left+'px';
+  setTimeout(()=>document.addEventListener('mousedown',calOutsideClick,true),0);
+}
+function calNav(vy,vm,delta){
+  const btn=calPop._btn, text=calPop._text, selDay=calPop._selDay;
+  let nm=vm+delta, ny=vy;
+  if(nm<1){ nm=12; ny--; } else if(nm>12){ nm=1; ny++; }
+  renderCalendar(btn,text,ny,nm,selDay);
+}
+function calPick(vy,vm,d){
+  const text=calPop._text;
+  text.value=`${p2(d)}.${p2(vm)}.${vy}`;
+  closeCalendar();
+  fc(text);
+  text.focus();
+  sel(text);
+}
+function focusField(inp,field){
+  const next=inp.closest('tr').querySelector(`[data-f="${field}"]`);
+  if(next) setTimeout(()=>next.focus(),20);
+}
+function arrowMove(e,inp){
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return false;
+  e.preventDefault();
+  let next=null;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    const inputs=[...inp.closest('tr').querySelectorAll('input:not([readonly])')];
+    const i=inputs.indexOf(inp);
+    next=inputs[i + (e.key==='ArrowRight' ? 1 : -1)];
+  } else {
+    const field=inp.dataset.f;
+    const tr=inp.closest('tr');
+    const row=e.key==='ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling;
+    if(row) next=row.querySelector(`[data-f="${field}"]:not([readonly])`);
+  }
+  if(next){
+    next.focus();
+    if(next.select) next.select();
+  }
+  return true;
+}
+function restoreAppFocus(target){
+  setTimeout(()=>{
+    window.focus();
+    if(target && document.contains(target)){
+      target.focus();
+      if(target.select) target.select();
+    }
+  },60);
+}
+function askConfirm(message){
+  return new Promise(resolve=>{
+    const wrap=document.createElement('div');
+    wrap.className='confirm-backdrop';
+    wrap.innerHTML=`
+      <div class="confirm-box" role="dialog" aria-modal="true">
+        <div class="confirm-title">Satırı sil</div>
+        <div class="confirm-text">${message}</div>
+        <div class="confirm-actions">
+          <button type="button" data-answer="no">İptal</button>
+          <button type="button" class="danger" data-answer="yes">Sil</button>
+        </div>
+      </div>`;
+    const done=(answer)=>{
+      wrap.remove();
+      resolve(answer);
+    };
+    wrap.addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-answer]');
+      if(btn) done(btn.dataset.answer==='yes');
+      else if(e.target===wrap) done(false);
+    });
+    wrap.addEventListener('keydown',e=>{
+      if(e.key==='Escape') done(false);
+      if(e.key==='Enter') done(true);
+    });
+    document.body.appendChild(wrap);
+    const cancel=wrap.querySelector('[data-answer="no"]');
+    setTimeout(()=>cancel.focus(),20);
+  });
+}
+
+function applyCapFilter(h, val){
+  capFilters[h] = val.trim();
+  const v = capFilters[h];
+  document.querySelectorAll(`#tbody-${h} tr`).forEach(tr=>{
+    if(!v){ tr.style.display=''; return; }
+    const r=db[h].find(x=>x.id===tr.dataset.rid);
+    tr.style.display=(r && String(r.cap)===v) ? '' : 'none';
+  });
+}
+function reapplyAllCapFilters(){
+  for(let h=1;h<=4;h++) applyCapFilter(h, capFilters[h]||'');
+}
 function capCheck(inp){
   const v=inp.value.trim();
   if(v===''){ inp.classList.remove('bad'); return; }
   inp.classList.toggle('bad', !CAP_OK.has(+v));
 }
-
-/* ─── Şarj No suggestion ─────────────────────────────────────────── */
 function szFocus(inp){
-  if(inp.value===''){
-    const n=nextSarz();
-    if(n!=='') inp.placeholder=String(n);
+  if(inp.value==='' && !inp.classList.contains('sug')){
+    inp.value=String(nextSarz());
+    inp.classList.add('sug');
+  }
+}
+function szBlur(inp){
+  if(inp.classList.contains('sug')){
+    inp.value='';
+    inp.classList.remove('sug');
   }
 }
 function szKey(e,inp){
-  if(e.key==='Enter' && inp.value==='' && inp.placeholder){
+  if(arrowMove(e,inp)) return;
+  if(e.key==='Tab'||e.key==='Enter'){
     e.preventDefault();
-    inp.value=inp.placeholder;
-    inp.placeholder='';
+    inp.classList.remove('sug');
     fc(inp);
-    const giris=inp.closest('tr').querySelector('[data-f="giris"]');
-    if(giris) giris.focus();
+    focusField(inp,'giris');
+  } else if(e.key==='Escape' && inp.classList.contains('sug')){
+    e.preventDefault();
+    inp.value='';
+    inp.classList.remove('sug');
+  } else if(inp.classList.contains('sug') && e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    inp.classList.remove('sug');
+    inp.value=e.key;
+  } else {
+    inp.classList.remove('sug');
   }
 }
+function navKey(e,inp,nextField){
+  if(arrowMove(e,inp)) return;
+  if(e.key==='Tab'||e.key==='Enter'){
+    _navKeyPressed=true;
+    e.preventDefault();
+    fc(inp);
+    if(nextField) focusField(inp,nextField);
+    setTimeout(()=>{ _navKeyPressed=false; },150);
+  }
+}
+function capChange(inp){
+  fc(inp);
+  if(!_navKeyPressed && CAP_OK.has(+inp.value.trim())) focusField(inp,'boy');
+}
+function boyChange(inp){
+  fc(inp);
+  if(!_navKeyPressed && BOY_OK.has(inp.value.trim())) focusField(inp,'ilkEndeks');
+}
 
-/* ─── Add / Delete ───────────────────────────────────────────────── */
 function addRow(h){
   const r=newRowObj();
   db[h].push(r);
   save();
-  appendTR(h,r);
+  const tr=appendTR(h,r);
   updateAvg(h);
-  updateStats(h);
-  const inp=document.querySelector(`#tr-${r.id} [data-f="tarih"]`);
+  updateAllStats();
+  refreshWarnings();
+  buildPeriodBar();
+  const inp=tr ? tr.querySelector('[data-f="tarih"]') : null;
   if(inp) setTimeout(()=>inp.focus(),30);
 }
-
-function delRow(h,rid){
+async function delRow(h,rid,trEl){
+  const tr=trEl || document.getElementById('tr-'+rid);
+  const fallbackBefore=tr ? (tr.querySelector('input:not([readonly])') || document.querySelector(`#panel-${h} input:not([readonly])`)) : null;
+  if(!await askConfirm('Bu satırı silmek istediğinizden emin misiniz?')){
+    restoreAppFocus(fallbackBefore);
+    return;
+  }
+  const focusAfter = tr ? (
+    (tr.nextElementSibling && tr.nextElementSibling.querySelector('input:not([readonly])')) ||
+    (tr.previousElementSibling && tr.previousElementSibling.querySelector('input:not([readonly])'))
+  ) : null;
   db[h]=db[h].filter(r=>r.id!==rid);
   save();
-  const tr=document.getElementById('tr-'+rid);
   if(tr) tr.remove();
   updateAvg(h);
-  updateStats(h);
+  updateAllStats();
+  refreshWarnings();
+  buildPeriodBar();
+  restoreAppFocus(focusAfter || document.querySelector(`#panel-${h} input:not([readonly])`));
 }
-
-/* ─── Averages ───────────────────────────────────────────────────── */
 function avg(arr){ return arr.length ? arr.reduce((s,v)=>s+v,0)/arr.length : null; }
 function updateAvg(h){
   const rows=db[h];
-  const kgV  =rows.filter(r=>r.kg!=='').map(r=>+r.kg);
-  const gazV =rows.filter(r=>r.gaz!=='').map(r=>+r.gaz);
-  const sm3V =rows.filter(r=>r.sm3!=='').map(r=>+r.sm3);
-
+  const gazV=rows.filter(r=>r.gaz!=='').map(r=>+r.gaz);
+  const sm3V=rows.filter(r=>r.sm3!=='').map(r=>+r.sm3);
   const set=(id,val,dec)=>{
     const el=document.getElementById(id);
     if(el) el.textContent = val!==null ? val.toFixed(dec) : '';
   };
-  set('a-kg-'+h,  avg(kgV),  1);
   set('a-gaz-'+h, avg(gazV), 0);
   set('a-sm3-'+h, avg(sm3V), 2);
 }
-
-/* ─── Stats bar ──────────────────────────────────────────────────── */
 function updateStats(h){
   const el=document.getElementById('stats-'+h);
   if(!el) return;
   const rows=db[h];
   const cnt=rows.length;
-  const adet=rows.reduce((s,r)=>s+(+r.adet||0),0);
-  const kg=rows.reduce((s,r)=>s+(+r.kg||0),0);
+  const kg=rows.reduce((s,r)=>s+numKg(r.kg),0);
+  const diff=indexDiffFor(h);
+  const totalDiff=totalIndexDiff();
   el.innerHTML=`
     <div class="stat">Şarj Sayısı <b>${cnt}</b></div>
-    <div class="stat">Toplam Adet <b>${adet}</b></div>
-    <div class="stat">Toplam Kg <b>${kg.toFixed(1)}</b></div>`;
+    <div class="stat">Toplam Kg <b>${fmtKg(kg)}</b></div>
+    <div class="stat">Endeks Farkı <b>${fmtNum(diff)}</b></div>
+    <div class="stat">Genel Endeks Toplamı <b>${fmtNum(totalDiff)}</b></div>`;
 }
-
-/* ─── Tab switch ─────────────────────────────────────────────────── */
+function updateAllStats(){
+  for(let h=1;h<=4;h++) updateStats(h);
+}
 function goTab(h){
+  resetCapFilters();
+  for(let i=1;i<=4;i++){
+    const inp=document.getElementById('cap-filter-'+i);
+    if(inp) inp.value='';
+    document.querySelectorAll(`#tbody-${i} tr`).forEach(tr=>tr.style.display='');
+  }
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
   document.getElementById('panel-'+h).classList.add('on');
   document.querySelectorAll('.tab')[h-1].classList.add('on');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
-
-/* ─── CSV Export ─────────────────────────────────────────────────── */
+function buildPeriodBar(){
+  const bar=document.getElementById('periodbar');
+  if(!bar) return;
+  const indexSummary=[1,2,3,4].map(h=>`${h}: ${fmtNum(indexDiffFor(h))}`).join(' | ');
+  bar.innerHTML=`
+    <span class="period-label">Yıl</span>
+    <input class="year-pick" type="number" min="2000" max="2100" step="1" value="${currentYear}"
+      onchange="yearChanged(this)" onkeydown="yearKey(event,this)" onfocus="sel(this)">
+    <span class="period-label">Ay</span>
+    <select class="month-pick" onchange="monthChanged(this)">
+      ${MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===currentMonth?'selected':''}>${m}</option>`).join('')}
+    </select>
+    <div class="period-spacer"></div>
+    <span class="period-label">Endeks Farkları ${indexSummary} | Toplam: ${fmtNum(totalIndexDiff())}</span>
+    <span class="period-label">${currentYear} / ${MONTHS[currentMonth-1]}</span>`;
+}
+function yearChanged(inp){
+  const y=Math.max(2000, Math.min(2100, parseInt(inp.value,10)||currentYear));
+  inp.value=y;
+  switchPeriod(y,currentMonth);
+}
+function yearKey(e,inp){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    yearChanged(inp);
+  }
+}
+function monthChanged(inp){
+  const m=Math.max(1, Math.min(12, parseInt(inp.value,10)||currentMonth));
+  inp.value=m;
+  switchPeriod(currentYear,m);
+}
+function switchPeriod(year,month){
+  currentYear=year;
+  currentMonth=month;
+  db=ensurePeriod(year,month);
+  for(let i=1;i<=4;i++) db[i].forEach(calc);
+  save();
+  buildPanels();
+  buildPeriodBar();
+}
 function doCSV(h){
-  const hdr=['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap','Boy','Kg',
-             'İlk Endeks','Son Endeks','Gaz','Sm3/ton'];
+  const hdr=['TARİH','Şarj No','GİRİŞ','ÇIKIŞ','TOTAL','Adet','Çap','Boy','Kg','İlk Endeks','Son Endeks','Gaz','Sm3/ton'];
   const lines=[hdr.join(';')];
-  db[h].forEach(r=>lines.push(FIELDS.map(f=>r[f]===undefined?'':r[f]).join(';')));
-  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  db[h].forEach(r=>lines.push(FIELDS.map(f=>f==='kg'?fmtKg(r[f]):(r[f]===undefined?'':r[f])).join(';')));
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=`Homojen${h}_${new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')}.csv`;
   a.click();
 }
 
-/* ─── Boot ───────────────────────────────────────────────────────── */
-load();
-buildPanels();
+function statValues(rows){
+  const sm3V=rows.filter(r=>r.sm3!=='').map(r=>+r.sm3);
+  const gazV=rows.filter(r=>r.gaz!=='').map(r=>+r.gaz);
+  return {
+    count:rows.length,
+    totalKg:fmtKg(rows.reduce((s,r)=>s+numKg(r.kg),0)),
+    avgGaz:gazV.length?(gazV.reduce((a,b)=>a+b,0)/gazV.length).toFixed(0):'-',
+    avgSm3:sm3V.length?(sm3V.reduce((a,b)=>a+b,0)/sm3V.length).toFixed(2):'-'
+  };
+}
+function buildPrintHTML(){
+  const heads=HEADS.slice(0,-1);
+  const date=new Date().toLocaleDateString('tr-TR');
+  const periodName=`${MONTHS[currentMonth-1]} ${currentYear}`;
+  // Her homojen için satır sayısını bul, en büyüğüne göre sayfa yüksekliğini hesapla
+  let maxRows=0;
+  for(let h=1;h<=4;h++){
+    const n=db[h].filter(r=>['tarih','sarzNo','giris','cikis','adet','cap','boy'].some(f=>r[f]!==undefined&&r[f]!=='')).length;
+    if(n>maxRows) maxRows=n;
+  }
+  // 8.5px font: her satır≈2.3mm, overhead≈22mm, +12mm margin
+  const pageH=Math.max(210, Math.ceil(22 + maxRows*2.3) + 14);
+  // @page kuralını <head>'e inject et (div içinde çalışmıyor)
+  let dynStyle=document.getElementById('dyn-page-style');
+  if(!dynStyle){dynStyle=document.createElement('style');dynStyle.id='dyn-page-style';document.head.appendChild(dynStyle);}
+  dynStyle.textContent=`@page{size:297mm ${pageH}mm;margin:9mm}`;
+  let html='';
+  for(let h=1;h<=4;h++){
+    const rows=db[h].filter(r=>['tarih','sarzNo','giris','cikis','adet','cap','boy'].some(f=>r[f]!==undefined&&r[f]!==''));
+    const st=statValues(rows);
+    html+=`<section class="pr-page">
+      <div class="pr-head">
+        <div class="pr-brand"><div class="pr-logo-box"><img class="pr-logo" src="logo.png" alt="Kenan Metal"></div><div><div class="pr-title">${h}. Homojen Raporu</div><div class="pr-sub">${periodName}</div></div></div>
+        <div class="pr-date">Rapor Tarihi<br><b>${date}</b></div>
+      </div>
+      <div class="pr-grid">
+        <div class="pr-stat"><span>Şarj Sayısı</span><b>${st.count}</b></div>
+        <div class="pr-stat"><span>Toplam Kg</span><b>${st.totalKg}</b></div>
+        <div class="pr-stat"><span>Ortalama Gaz</span><b>${st.avgGaz} m³</b></div>
+        <div class="pr-stat"><span>Ortalama Sm³/ton</span><b>${st.avgSm3}</b></div>
+      </div>
+      <table class="pr-table"><thead><tr>${heads.map(hd=>`<th>${hd}</th>`).join('')}</tr></thead><tbody>`;
+    if(!rows.length){
+      html+=`<tr><td colspan="${heads.length}" class="pr-empty">Veri yok</td></tr>`;
+    } else {
+      rows.forEach(r=>{
+        html+='<tr>';
+        FIELDS.forEach(f=>html+=`<td>${r[f]===undefined||r[f]===''?'—':esc(f==='kg'?fmtKg(r[f]):r[f])}</td>`);
+        html+='</tr>';
+      });
+    }
+    html+='</tbody></table></section>';
+  }
+  return html;
+}
+function autoScalePrintPages(){
+  // A4 landscape @6mm margins → content area ≈ 285mm × 198mm at 96dpi (1mm=3.7795px)
+  const maxH = Math.floor(198 * 3.7795);
+  const area = document.getElementById('print-area');
+  // #print-area is display:none normally — make it measurable off-screen
+  const prev = area.getAttribute('style') || '';
+  area.style.cssText = 'display:block!important;position:fixed;top:-99999px;left:0;width:285mm;visibility:hidden';
+  document.querySelectorAll('.pr-page').forEach(page => {
+    page.style.zoom = '';
+    const h = page.scrollHeight;
+    if(h > maxH) page.style.zoom = (maxH / h).toFixed(4);
+  });
+  area.setAttribute('style', prev);
+}
+function doPrint(){
+  document.getElementById('print-area').innerHTML=buildPrintHTML();
+  autoScalePrintPages();
+  setTimeout(()=>window.print(), 50);
+}
+async function doSavePDF(){
+  document.getElementById('print-area').innerHTML=buildPrintHTML();
+  await new Promise(r=>setTimeout(r,50));
+  if(window.electronAPI){
+    const res=await window.electronAPI.savePDF();
+    if(res && res.error) alert('PDF kaydedilemedi: '+res.error);
+  } else {
+    window.print();
+  }
+}
+async function doBackup(){
+  if(!window.electronAPI || !window.electronAPI.backupData) return;
+  const res=await window.electronAPI.backupData(dataSnapshot());
+  if(res && res.error) alert('Yedek alınamadı: '+res.error);
+}
+async function doRestore(){
+  if(!window.electronAPI || !window.electronAPI.restoreData) return;
+  const res=await window.electronAPI.restoreData();
+  if(!res || res.canceled) return;
+  if(res.error){
+    alert('Yedek geri yüklenemedi: '+res.error);
+    return;
+  }
+  if(res.data){
+    periods=res.data.periods||{};
+    nid=res.data.nid||1;
+    currentYear=res.data.currentYear||currentYear;
+    currentMonth=res.data.currentMonth||currentMonth;
+    db=ensurePeriod();
+    for(let i=1;i<=4;i++) db[i].forEach(calc);
+    syncNextId();
+    buildPanels();
+    buildPeriodBar();
+  }
+}
+async function doExportData(){
+  if(!window.electronAPI || !window.electronAPI.exportData) return;
+  const res=await window.electronAPI.exportData(dataSnapshot());
+  if(res && res.error) alert('Veriler dışa aktarılamadı: '+res.error);
+}
+
+async function boot(){
+  await load();
+  buildPanels();
+  buildPeriodBar();
+}
+boot();
 </script>
 </body>
 </html>

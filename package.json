@@ -22,11 +22,17 @@
     },
     "files": [
       "main.js",
+      "preload.js",
       "index.html",
+      "logo.png",
+      "app-icon.png",
+      "app-icon.ico",
       "package.json"
     ],
+    "icon": "app-icon.ico",
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "app-icon.ico"
     },
     "nsis": {
       "oneClick": false,
