@@ -1,0 +1,9 @@
+name = "kenan-metal-homojen-updates"
+main = "src/worker.js"
+compatibility_date = "2026-06-18"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "UPDATES"
+bucket_name = "homojen-updates"

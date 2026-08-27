@@ -1,0 +1,11 @@
+name = "kenan-metal-homojen-data"
+main = "src/worker.js"
+compatibility_date = "2026-06-18"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homojen-data"
+database_id = "e481258b-44ec-4da3-8040-2fdcc43d527e"
+migrations_dir = "migrations"

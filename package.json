@@ -1,11 +1,15 @@
 {
   "name": "homojen",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Homojenizasyon Takip ve Planlama Sistemi",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "cloud:deploy": "npx wrangler deploy --config cloud/wrangler.toml",
+    "data:deploy": "npx wrangler deploy --config cloud-data/wrangler.toml",
+    "data:migrate": "npx wrangler d1 migrations apply homojen-data --remote --config cloud-data/wrangler.toml",
+    "update:publish": "powershell -ExecutionPolicy Bypass -File scripts/publish-update.ps1"
   },
   "keywords": [],
   "author": "Kenan Metal",
@@ -14,11 +18,18 @@
     "electron": "^36.9.5",
     "electron-builder": "^26.15.0"
   },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
   "build": {
     "productName": "Homojen",
     "appId": "com.kenanmetal.homojen",
     "directories": {
       "output": "dist"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://kenan-metal-homojen-updates.kbnexusapps.workers.dev/updates"
     },
     "files": [
       "main.js",

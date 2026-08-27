@@ -1,0 +1,11 @@
+{
+  "name": "homojen-updates-worker",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "r2:create": "wrangler r2 bucket create homojen-updates"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

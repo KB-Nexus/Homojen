@@ -1,0 +1,12 @@
+{
+  "name": "homojen-data-worker",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "d1:create": "wrangler d1 create homojen-data",
+    "d1:migrate": "wrangler d1 migrations apply homojen-data --remote --config wrangler.toml"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

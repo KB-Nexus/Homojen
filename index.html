@@ -1028,6 +1028,11 @@ async function doExportData(){
 }
 
 async function boot(){
+  if(window.electronAPI && window.electronAPI.onInstanceKicked){
+    window.electronAPI.onInstanceKicked(info=>{
+      alert(`Homojen başka bir bilgisayarda açıldı ve bu oturum kapatılıyor.\n\nAçan: ${info.user||'-'}\nBilgisayar: ${info.computer||'-'}`);
+    });
+  }
   await load();
   buildPanels();
   buildPeriodBar();

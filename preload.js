@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveData: data => ipcRenderer.invoke('data-save', data),
   backupData: data => ipcRenderer.invoke('data-backup', data),
   restoreData: () => ipcRenderer.invoke('data-restore'),
-  exportData: data => ipcRenderer.invoke('data-export', data)
+  exportData: data => ipcRenderer.invoke('data-export', data),
+  onInstanceKicked: callback => ipcRenderer.on('instance-kicked', (_e, info) => callback(info))
 });
