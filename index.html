@@ -369,6 +369,7 @@ function buildPanels(){
         delRow(h, tr.dataset.rid, tr);
       }
     });
+    sortRows(h);
     db[h].forEach(r=>appendTR(h,r));
     updateAvg(h);
     updateAllStats();
@@ -431,6 +432,7 @@ function fc(inp){
   calc(r);
   save();
   if(inp.dataset.f==='tarih') validateDateInput(inp);
+  if(inp.dataset.f==='tarih' || inp.dataset.f==='sarzNo') scheduleSort(h);
   ['total','kg','gaz','sm3'].forEach(f=>{
     const el=tr.querySelector(`[data-f="${f}"]`);
     if(el) el.value = f==='kg' ? fmtKg(r[f]) : (r[f]===undefined?'':r[f]);
@@ -439,6 +441,51 @@ function fc(inp){
   updateAllStats();
   refreshWarnings();
   buildPeriodBar();
+}
+
+// Satırlar tarihe, aynı tarihte şarj no'ya göre artan sıralanır; tarihi
+// olmayan (yeni eklenen) satırlar en altta kalır.
+function rowCompare(a,b){
+  const da=dateToIso(a.tarih), dbb=dateToIso(b.tarih);
+  if(da!==dbb){
+    if(!da) return 1;
+    if(!dbb) return -1;
+    return da<dbb ? -1 : 1;
+  }
+  const sa=String(a.sarzNo||'').trim(), sb=String(b.sarzNo||'').trim();
+  if(sa===sb) return 0;
+  if(!sa) return 1;
+  if(!sb) return -1;
+  const na=Number(sa), nb=Number(sb);
+  if(Number.isFinite(na) && Number.isFinite(nb)) return na-nb;
+  return sa.localeCompare(sb,'tr',{numeric:true});
+}
+function sortRows(h){
+  db[h].sort(rowCompare);
+}
+const _sortTimers={};
+function scheduleSort(h){
+  clearTimeout(_sortTimers[h]);
+  _sortTimers[h]=setTimeout(()=>applySort(h),0);
+}
+function applySort(h){
+  const tb=document.getElementById('tbody-'+h);
+  if(!tb) return;
+  const before=db[h].map(r=>r.id).join(',');
+  sortRows(h);
+  const order=db[h].map(r=>r.id);
+  if(order.join(',')===before && [...tb.children].map(tr=>tr.dataset.rid).join(',')===before) return;
+  const active=document.activeElement;
+  const selStart=active && active.selectionStart, selEnd=active && active.selectionEnd;
+  order.forEach(id=>{
+    const tr=document.getElementById('tr-'+id);
+    if(tr) tb.appendChild(tr);
+  });
+  if(active && active!==document.activeElement && active.isConnected){
+    active.focus();
+    try{ if(selStart!=null) active.setSelectionRange(selStart,selEnd); }catch(e){}
+  }
+  save();
 }
 
 function displayDate(v){
@@ -505,8 +552,9 @@ function dateInput(inp){
 }
 function dateBlur(inp){
   if(inp.classList.contains('sug')){
-    inp.value='';
+    // Öneri, başka kutuya geçince de Enter'a basılmış gibi onaylanır.
     inp.classList.remove('sug');
+    if(!isCompleteDate(inp.value)) inp.value='';
   }
   if(inp.value) inp.value=normalizeDate(inp.value);
   fc(inp);
