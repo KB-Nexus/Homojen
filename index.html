@@ -408,7 +408,7 @@ function appendTR(h,r){
       <button type="button" class="pick-btn" tabindex="-1" title="Tarih seç" onclick="openPicker(this,'date')">▾</button>
     </div></td>
     <td><input type="text" inputmode="numeric" data-f="sarzNo" class="${sarzWarn.trim()}" value="${esc(r.sarzNo)}" style="width:66px"
-      onfocus="szFocus(this)" onblur="szBlur(this)" onkeydown="szKey(event,this)" onchange="fc(this)"/></td>
+      onfocus="szFocus(this)" onblur="szBlur(this)" onkeydown="szKey(event,this)" oninput="szInput(this)" onchange="fc(this)"/></td>
     <td><input type="text" inputmode="numeric" data-f="giris" value="${esc(r.giris)}" placeholder="ssdd" style="width:72px"
       maxlength="5" onfocus="sel(this)" oninput="timeInput(this,'cikis')" onblur="timeBlur(this,'cikis')" onkeydown="timeKey(event,this,'cikis')"/></td>
     <td><input type="text" inputmode="numeric" data-f="cikis" value="${esc(r.cikis)}" placeholder="ssdd" style="width:72px"
@@ -800,6 +800,17 @@ function szFocus(inp){
     inp.value=String(nextSarz());
     inp.classList.add('sug');
   }
+}
+// Yazarken girilmeyen şarj listesi ve mükerrer uyarısı anında güncellenir;
+// kayıt ve sıralama kutudan çıkınca (change) yapılır.
+function szInput(inp){
+  if(inp.classList.contains('sug')) return;
+  const tr=inp.closest('tr');
+  const r=db[+tr.dataset.h].find(x=>x.id===tr.dataset.rid);
+  if(!r) return;
+  r.sarzNo=inp.value;
+  updateMissingLots();
+  refreshWarnings();
 }
 function szBlur(inp){
   if(inp.classList.contains('sug')){
