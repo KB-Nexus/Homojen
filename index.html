@@ -86,6 +86,17 @@ td input.warn{border-color:var(--bad)!important;background:#fff0f0!important;col
 .tfoot-gap td{height:48px;border:none!important;background:transparent}
 tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var(--line)}
 .avglbl{color:#3c5058;text-align:right;padding-right:8px}
+.avg-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.miss{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--bad);text-align:left;white-space:nowrap}
+.miss-lbl{color:#7b5050;font-weight:600}
+.miss-lot{background:#fff0f0;border:1px solid #efc4c4;border-radius:4px;padding:2px 6px}
+.miss-more{background:#fff0f0;border:1px solid #efc4c4;border-radius:4px;padding:0 7px;color:var(--bad);font-weight:800;
+  font-size:12px;cursor:pointer;font-family:inherit;line-height:18px}
+.miss-more:hover{background:#ffe2e2}
+.miss-pop{position:fixed;z-index:1000;background:#fff;border:1px solid var(--line2);border-radius:8px;
+  box-shadow:0 10px 28px rgba(15,33,40,.22);padding:10px;width:300px;font-size:12px;color:#14333f}
+.miss-pop-title{font-weight:800;margin-bottom:8px;color:#1d3038}
+.miss-pop-list{display:flex;flex-wrap:wrap;gap:4px;max-height:240px;overflow:auto}
 .avgval{background:#e9f5f8;color:var(--brand);border-radius:5px;text-align:center}
 .add-row-td{padding:8px;text-align:center;color:var(--brand)!important;cursor:pointer;font-size:19px;
   font-weight:700!important;border:1.5px dashed #aacbd5!important;border-top:none!important;background:#f8fcfd}
@@ -353,7 +364,7 @@ function buildPanels(){
             <tr><td colspan="14" class="add-row-td" onclick="addRow(${h})">+</td></tr>
             <tr class="tfoot-gap"><td colspan="14"></td></tr>
             <tr>
-              <td colspan="9" class="avglbl">ORTALAMA</td>
+              <td colspan="9" class="avglbl"><div class="avg-row"><div class="miss" id="miss-${h}"></div><span>ORTALAMA</span></div></td>
               <td></td><td></td>
               <td class="avgval" id="a-gaz-${h}"></td>
               <td class="avgval" id="a-sm3-${h}"></td>
@@ -894,6 +905,65 @@ function updateStats(h){
 }
 function updateAllStats(){
   for(let h=1;h<=4;h++) updateStats(h);
+  updateMissingLots();
+}
+// Seçili ayda 4 homojene girilmiş en küçük ve en büyük şarj no arasında
+// hiçbir homojende girilmemiş olan numaralar.
+const MISS_SHOW=4;
+const MISS_MAX_RANGE=20000;
+let _missingLots=[];
+function missingLots(){
+  const nums=new Set();
+  for(let h=1;h<=4;h++){
+    (db[h]||[]).forEach(r=>{
+      const v=String(r.sarzNo||'').trim();
+      if(/^\d+$/.test(v)) nums.add(+v);
+    });
+  }
+  if(nums.size<2) return [];
+  const min=Math.min(...nums), max=Math.max(...nums);
+  if(max-min>MISS_MAX_RANGE) return [];
+  const out=[];
+  for(let n=min+1;n<max;n++) if(!nums.has(n)) out.push(n);
+  return out;
+}
+function updateMissingLots(){
+  _missingLots=missingLots();
+  const shown=_missingLots.slice(0,MISS_SHOW);
+  const html=_missingLots.length ? `<span class="miss-lbl">Girilmeyen Şarj:</span>${shown.map(n=>`<span class="miss-lot">${n}</span>`).join('')}${
+    _missingLots.length>MISS_SHOW ? `<button type="button" class="miss-more" title="Tümünü göster (${_missingLots.length})" onclick="openMissingPop(this)">…</button>` : ''}` : '';
+  for(let h=1;h<=4;h++){
+    const el=document.getElementById('miss-'+h);
+    if(el) el.innerHTML=html;
+  }
+  if(missPop) closeMissingPop();
+}
+let missPop=null;
+function closeMissingPop(){
+  if(missPop){ missPop.remove(); missPop=null; }
+  document.removeEventListener('mousedown',missOutsideClick,true);
+}
+function missOutsideClick(e){
+  if(missPop && !missPop.contains(e.target) && !e.target.classList.contains('miss-more')) closeMissingPop();
+}
+function openMissingPop(btn){
+  if(missPop){ closeMissingPop(); return; }
+  const pop=document.createElement('div');
+  pop.className='miss-pop';
+  pop.innerHTML=`<div class="miss-pop-title">Girilmeyen Şarj No (${_missingLots.length})</div>
+    <div class="miss-pop-list">${_missingLots.map(n=>`<span class="miss-lot">${n}</span>`).join('')}</div>`;
+  document.body.appendChild(pop);
+  missPop=pop;
+  const rect=btn.getBoundingClientRect();
+  const popH=pop.offsetHeight, popW=pop.offsetWidth;
+  let top=rect.top-popH-6;
+  if(top<8) top=rect.bottom+6;
+  let left=rect.left;
+  if(left+popW>window.innerWidth-8) left=window.innerWidth-8-popW;
+  if(left<8) left=8;
+  pop.style.top=top+'px';
+  pop.style.left=left+'px';
+  setTimeout(()=>document.addEventListener('mousedown',missOutsideClick,true),0);
 }
 function goTab(h){
   resetCapFilters();
