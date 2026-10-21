@@ -214,7 +214,7 @@ async function save(){
       console.error(res.error);
       if(!_saveErrorShown){
         _saveErrorShown=true;
-        alert(res.error);
+        showAlert(res.error);
       }
     } else {
       _saveErrorShown=false;
@@ -229,7 +229,7 @@ async function load(){
       if(res && res.success) s=res.data;
       else if(res && res.error){
         console.error(res.error);
-        alert(res.error);
+        showAlert(res.error);
       }
     }
     if(!s){
@@ -739,12 +739,19 @@ function arrowMove(e,inp){
 }
 function restoreAppFocus(target){
   setTimeout(()=>{
+    if(window.electronAPI && window.electronAPI.restoreFocus) window.electronAPI.restoreFocus();
     window.focus();
     if(target && document.contains(target)){
       target.focus();
       if(target.select) target.select();
     }
   },60);
+}
+// Electron'da alert() kapandıktan sonra kutular klavye odağını kaybediyor; odağı geri getir.
+function showAlert(message){
+  const prev=document.activeElement;
+  alert(message);
+  restoreAppFocus(prev && prev!==document.body ? prev : null);
 }
 function askConfirm(message){
   return new Promise(resolve=>{
@@ -844,6 +851,7 @@ function navKey(e,inp,nextField){
     e.preventDefault();
     fc(inp);
     if(nextField) focusField(inp,nextField);
+    else inp.blur(); // son kutu: boş bir yere tıklanmış gibi odaktan çık
     setTimeout(()=>{ _navKeyPressed=false; },150);
   }
 }
@@ -1120,7 +1128,7 @@ async function doSavePDF(){
   await new Promise(r=>setTimeout(r,50));
   if(window.electronAPI){
     const res=await window.electronAPI.savePDF();
-    if(res && res.error) alert('PDF kaydedilemedi: '+res.error);
+    if(res && res.error) showAlert('PDF kaydedilemedi: '+res.error);
   } else {
     window.print();
   }
@@ -1128,14 +1136,14 @@ async function doSavePDF(){
 async function doBackup(){
   if(!window.electronAPI || !window.electronAPI.backupData) return;
   const res=await window.electronAPI.backupData(dataSnapshot());
-  if(res && res.error) alert('Yedek alınamadı: '+res.error);
+  if(res && res.error) showAlert('Yedek alınamadı: '+res.error);
 }
 async function doRestore(){
   if(!window.electronAPI || !window.electronAPI.restoreData) return;
   const res=await window.electronAPI.restoreData();
   if(!res || res.canceled) return;
   if(res.error){
-    alert('Yedek geri yüklenemedi: '+res.error);
+    showAlert('Yedek geri yüklenemedi: '+res.error);
     return;
   }
   if(res.data){
@@ -1153,13 +1161,13 @@ async function doRestore(){
 async function doExportData(){
   if(!window.electronAPI || !window.electronAPI.exportData) return;
   const res=await window.electronAPI.exportData(dataSnapshot());
-  if(res && res.error) alert('Veriler dışa aktarılamadı: '+res.error);
+  if(res && res.error) showAlert('Veriler dışa aktarılamadı: '+res.error);
 }
 
 async function boot(){
   if(window.electronAPI && window.electronAPI.onInstanceKicked){
     window.electronAPI.onInstanceKicked(info=>{
-      alert(`Homojen başka bir bilgisayarda açıldı ve bu oturum kapatılıyor.\n\nAçan: ${info.user||'-'}\nBilgisayar: ${info.computer||'-'}`);
+      showAlert(`Homojen başka bir bilgisayarda açıldı ve bu oturum kapatılıyor.\n\nAçan: ${info.user||'-'}\nBilgisayar: ${info.computer||'-'}`);
     });
   }
   await load();

@@ -281,6 +281,13 @@ function createWindow() {
   });
 }
 
+ipcMain.on('restore-focus', () => {
+  if (win && !win.isDestroyed()) {
+    win.focus();
+    win.webContents.focus();
+  }
+});
+
 ipcMain.handle('save-pdf', async () => {
   const date = new Date().toLocaleDateString('tr-TR');
   const { filePath } = await dialog.showSaveDialog(win, {
