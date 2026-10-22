@@ -86,6 +86,8 @@ td input.warn{border-color:var(--bad)!important;background:#fff0f0!important;col
 .tfoot-gap td{height:48px;border:none!important;background:transparent}
 tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var(--line)}
 .avglbl{color:#3c5058;text-align:right;padding-right:8px}
+.avg-tr td{position:sticky;bottom:0;z-index:4;background:var(--surf);box-shadow:0 -1px 0 var(--line)}
+.avg-tr td.avgval{background:#e9f5f8}
 .avg-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .miss{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--bad);text-align:left;white-space:nowrap}
 .miss-lbl{color:#7b5050;font-weight:600}
@@ -363,7 +365,7 @@ function buildPanels(){
           <tfoot>
             <tr><td colspan="14" class="add-row-td" onclick="addRow(${h})">+</td></tr>
             <tr class="tfoot-gap"><td colspan="14"></td></tr>
-            <tr>
+            <tr class="avg-tr">
               <td colspan="9" class="avglbl"><div class="avg-row"><div class="miss" id="miss-${h}"></div><span>ORTALAMA</span></div></td>
               <td></td><td></td>
               <td class="avgval" id="a-gaz-${h}"></td>
