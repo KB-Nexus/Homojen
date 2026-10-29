@@ -928,24 +928,32 @@ function updateAllStats(){
   for(let h=1;h<=4;h++) updateStats(h);
   updateMissingLots();
 }
-// Seçili ayda 4 homojene girilmiş en küçük ve en büyük şarj no arasında
-// hiçbir homojende girilmemiş olan numaralar.
+// Tüm aylarda 4 homojene girilmiş şarj numaraları arasındaki boşluklar.
+// Her boşluk kendisinden önceki girilmiş şarjın ayına aittir; sadece seçili
+// aya ait olanlar gösterilir, böylece ay değişince önceki ayın eksikleri görünmez.
 const MISS_SHOW=4;
 const MISS_MAX_RANGE=20000;
 let _missingLots=[];
 function missingLots(){
-  const nums=new Set();
-  for(let h=1;h<=4;h++){
-    (db[h]||[]).forEach(r=>{
-      const v=String(r.sarzNo||'').trim();
-      if(/^\d+$/.test(v)) nums.add(+v);
-    });
-  }
-  if(nums.size<2) return [];
-  const min=Math.min(...nums), max=Math.max(...nums);
-  if(max-min>MISS_MAX_RANGE) return [];
+  const owner=new Map();
+  Object.keys(periods).forEach(key=>{
+    for(let h=1;h<=4;h++){
+      (periods[key][h]||[]).forEach(r=>{
+        const v=String(r.sarzNo||'').trim();
+        if(!/^\d+$/.test(v)) return;
+        const n=+v, prev=owner.get(n);
+        if(prev===undefined || key>prev) owner.set(n,key);
+      });
+    }
+  });
+  const cur=periodKey();
+  const nums=[...owner.keys()].sort((a,b)=>a-b);
   const out=[];
-  for(let n=min+1;n<max;n++) if(!nums.has(n)) out.push(n);
+  for(let i=0;i<nums.length-1;i++){
+    const a=nums[i], b=nums[i+1];
+    if(b-a<2 || b-a>MISS_MAX_RANGE || owner.get(a)!==cur) continue;
+    for(let n=a+1;n<b;n++) out.push(n);
+  }
   return out;
 }
 function updateMissingLots(){

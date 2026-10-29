@@ -1,6 +1,6 @@
 {
   "name": "homojen",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Homojenizasyon Takip ve Planlama Sistemi",
   "main": "main.js",
   "scripts": {
