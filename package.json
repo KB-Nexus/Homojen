@@ -1,6 +1,6 @@
 {
   "name": "homojen",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Homojenizasyon Takip ve Planlama Sistemi",
   "main": "main.js",
   "scripts": {
@@ -46,8 +46,9 @@
       "icon": "app-icon.ico"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
+      "perMachine": false,
+      "include": "scripts/installer.nsh",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
