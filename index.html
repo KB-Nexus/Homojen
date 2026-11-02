@@ -300,8 +300,29 @@ function duplicateSarzSet(){
   }
   return new Set(Object.keys(counts).filter(k=>counts[k]>1));
 }
+// İlk endeks, aynı homojende bir önceki şarjın son endeksinden bu kadar
+// uzaksa satır büyük ihtimalle yanlış homojene girilmiştir. Arada birkaç
+// girilmemiş şarj olabileceği için eşik tek şarjın tüketiminden geniş tutuldu.
+const ENDEKS_MAX_JUMP=5000;
+function endeksNum(v){
+  if(v==='' || v===undefined || v===null) return null;
+  const n=Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function endeksJumpMap(h){
+  const out=new Map();
+  let prev=null;
+  [...(db[h]||[])].sort(rowCompare).forEach(r=>{
+    const ilk=endeksNum(r.ilkEndeks), son=endeksNum(r.sonEndeks);
+    if(ilk!==null && prev!==null && Math.abs(ilk-prev)>ENDEKS_MAX_JUMP) out.set(r.id,prev);
+    if(son!==null) prev=son;
+  });
+  return out;
+}
 function refreshWarnings(){
   const dupes=duplicateSarzSet();
+  const jumps={};
+  for(let i=1;i<=4;i++) jumps[i]=endeksJumpMap(i);
   document.querySelectorAll('tbody tr').forEach(tr=>{
     const h=+tr.dataset.h;
     const r=(db[h]||[]).find(x=>x.id===tr.dataset.rid);
@@ -312,9 +333,15 @@ function refreshWarnings(){
       const el=tr.querySelector(`[data-f="${f}"]`);
       if(el) el.classList.toggle('warn', r[f]!=='' && Number(r[f])<0);
     });
+    const ilk=tr.querySelector('[data-f="ilkEndeks"]');
+    if(ilk){
+      const jump=jumps[h] && jumps[h].has(r.id);
+      ilk.classList.toggle('warn', jump);
+      ilk.title = jump ? `Önceki şarjın son endeksi ${fmtNum(jumps[h].get(r.id))}. Bu şarj başka bir homojene ait olabilir.` : '';
+    }
   });
 }
-function indexDiffFor(h){
+function indexRangeFor(h){
   const values=[];
   (db[h]||[]).forEach(r=>{
     ['ilkEndeks','sonEndeks'].forEach(f=>{
@@ -324,7 +351,11 @@ function indexDiffFor(h){
       }
     });
   });
-  return values.length>=2 ? Math.max(...values)-Math.min(...values) : 0;
+  return values.length ? {min:Math.min(...values), max:Math.max(...values)} : null;
+}
+function indexDiffFor(h){
+  const r=indexRangeFor(h);
+  return r ? r.max-r.min : 0;
 }
 function totalIndexDiff(){
   let total=0;
@@ -916,11 +947,14 @@ function updateStats(h){
   const rows=db[h];
   const cnt=rows.length;
   const kg=rows.reduce((s,r)=>s+numKg(r.kg),0);
+  const range=indexRangeFor(h);
   const diff=indexDiffFor(h);
   const totalDiff=totalIndexDiff();
   el.innerHTML=`
     <div class="stat">Şarj Sayısı <b>${cnt}</b></div>
     <div class="stat">Toplam Kg <b>${fmtKg(kg)}</b></div>
+    <div class="stat">İlk Endeks <b>${range ? fmtNum(range.min) : '-'}</b></div>
+    <div class="stat">Son Endeks <b>${range ? fmtNum(range.max) : '-'}</b></div>
     <div class="stat">Endeks Farkı <b>${fmtNum(diff)}</b></div>
     <div class="stat">Genel Endeks Toplamı <b>${fmtNum(totalDiff)}</b></div>`;
 }
