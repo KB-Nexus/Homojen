@@ -119,6 +119,22 @@ tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var
 .confirm-actions button{border:1px solid var(--line2);border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#374f59}
 .confirm-actions .danger{background:#ffecec;border-color:#efb5b5;color:#b83232}
 #print-area{display:none}
+.rep-backdrop{position:fixed;inset:0;background:rgba(15,33,40,.28);display:flex;align-items:center;justify-content:center;z-index:60}
+.rep-box{width:min(920px,94vw);max-height:92vh;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+  border-radius:8px;box-shadow:0 18px 50px rgba(20,45,55,.25)}
+.rep-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rep-title{font-size:16px;font-weight:800;color:#1d3038;margin-right:auto}
+.rep-head select{border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;color:#14333f;background:#fff}
+.rep-body{overflow:auto;padding:12px 16px 16px}
+.rep-table{min-width:0;width:100%;border-collapse:separate;border-spacing:0}
+.rep-table th{position:static;background:#dbeef4;color:#18323d;font-weight:750;font-size:12px;padding:8px 10px;text-align:right;
+  border-top:1px solid #c6dde5;border-bottom:1px solid #c6dde5}
+.rep-table th:first-child,.rep-table td:first-child{text-align:left}
+.rep-table td{padding:7px 10px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.rep-table td.rep-empty{color:#a9b6bb}
+.rep-table .rep-tot{font-weight:800;color:var(--brand);background:#f1f8fa}
+.rep-table tr.rep-sum td{font-weight:800;color:var(--brand);background:#e9f5f8;border-top:2px solid #b9d8e1}
+.rep-note{margin-top:10px;font-size:11px;color:var(--muted)}
 @media print{
   html,body{height:auto;overflow:visible;background:#fff;margin:0;padding:0}
   #app{display:none!important}
@@ -141,6 +157,11 @@ tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var
   .pr-table td{border:1px solid #d7e2e6;padding:3px 3px;text-align:center;font-size:8.5px;color:#1d2428;line-height:1.2}
   .pr-table tr:nth-child(even) td{background:#f8fbfc}
   .pr-empty{padding:12px!important;color:#6d7b82!important;background:#fbfdfe!important}
+  .rep-backdrop{display:none!important}
+  .pr-rep td,.pr-rep th{font-size:10.5px;padding:5px 6px}
+  .pr-rep td{text-align:right}
+  .pr-rep td:first-child{text-align:left}
+  .pr-rep .rep-tot,.pr-rep tr.rep-sum td{font-weight:800;background:#eef7fa}
 }
 </style>
 </head>
@@ -160,6 +181,7 @@ tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var
       <img class="brand-logo" src="logo.png" alt="Kenan Metal">
     </div>
     <div class="actions">
+      <button class="btn btn-pdf" onclick="openGasReport()">Gaz Raporu</button>
       <button class="btn btn-pdf" onclick="doPrint()">Yazdır</button>
       <button class="btn btn-pdf" onclick="doSavePDF()">PDF Kaydet</button>
       <button class="btn btn-pdf" onclick="doBackup()">Yedek Al</button>
@@ -341,9 +363,10 @@ function refreshWarnings(){
     }
   });
 }
-function indexRangeFor(h){
+function indexRangeFor(h){ return indexRangeOf(db[h]); }
+function indexRangeOf(rows){
   const values=[];
-  (db[h]||[]).forEach(r=>{
+  (rows||[]).forEach(r=>{
     ['ilkEndeks','sonEndeks'].forEach(f=>{
       if(r[f]!=='' && r[f]!==undefined && r[f]!==null){
         const n=Number(r[f]);
@@ -1206,6 +1229,152 @@ async function doExportData(){
   if(!window.electronAPI || !window.electronAPI.exportData) return;
   const res=await window.electronAPI.exportData(dataSnapshot());
   if(res && res.error) showAlert('Veriler dışa aktarılamadı: '+res.error);
+}
+
+// ---- Aylık gaz raporu ----
+// Her homojenin aylık gazı = o aydaki en büyük endeks - en küçük endeks
+// (ekrandaki "Endeks Farkı" ile aynı hesap).
+const REP_METRICS={
+  gaz:{label:'Gaz (m³)',fmt:v=>fmtNum(Math.round(v))},
+  kg:{label:'Üretim (kg)',fmt:v=>fmtNum(Math.round(v))},
+  sm3:{label:'Sm³/ton',fmt:v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})},
+  sarj:{label:'Şarj Sayısı',fmt:v=>fmtNum(v)}
+};
+let repYear=null, repMetric='gaz';
+function sm3Of(gaz,kg){ return kg>0 ? gaz/kg*1000*1.11325 : null; }
+function gasReportData(year){
+  const months=[];
+  const tot={1:{gaz:0,kg:0,sarj:0},2:{gaz:0,kg:0,sarj:0},3:{gaz:0,kg:0,sarj:0},4:{gaz:0,kg:0,sarj:0}};
+  for(let m=1;m<=12;m++){
+    const period=periods[periodKey(year,m)];
+    const cells={};
+    let has=false;
+    for(let h=1;h<=4;h++){
+      const rows=(period && period[h])||[];
+      if(!rows.length){ cells[h]=null; continue; }
+      has=true;
+      const range=indexRangeOf(rows);
+      const c={gaz:range?range.max-range.min:0, kg:rows.reduce((s,r)=>s+numKg(r.kg),0), sarj:rows.length};
+      cells[h]=c;
+      tot[h].gaz+=c.gaz; tot[h].kg+=c.kg; tot[h].sarj+=c.sarj;
+    }
+    months.push({m,has,cells});
+  }
+  return {months,tot};
+}
+function repValue(c,metric){
+  if(!c) return null;
+  return metric==='sm3' ? sm3Of(c.gaz,c.kg) : c[metric];
+}
+function repSumCells(cells){
+  const out={gaz:0,kg:0,sarj:0};
+  let any=false;
+  for(let h=1;h<=4;h++) if(cells[h]){ any=true; out.gaz+=cells[h].gaz; out.kg+=cells[h].kg; out.sarj+=cells[h].sarj; }
+  return any ? out : null;
+}
+function repRows(year,metric){
+  const {months,tot}=gasReportData(year);
+  const rows=months.filter(x=>x.has).map(x=>({
+    label:`${MONTHS[x.m-1]} ${year}`,
+    vals:[1,2,3,4].map(h=>repValue(x.cells[h],metric)),
+    total:repValue(repSumCells(x.cells),metric)
+  }));
+  const sum={label:'TOPLAM',vals:[1,2,3,4].map(h=>tot[h].sarj?repValue(tot[h],metric):null),total:repValue(repSumCells(tot),metric)};
+  if(metric==='sm3') sum.label='GENEL';
+  return {rows,sum};
+}
+function repYears(){
+  const ys=new Set([currentYear]);
+  Object.keys(periods).forEach(k=>{
+    const p=periods[k];
+    if(p && [1,2,3,4].some(h=>(p[h]||[]).length)) ys.add(+k.slice(0,4));
+  });
+  return [...ys].filter(Number.isFinite).sort((a,b)=>b-a);
+}
+function repTableHTML(year,metric,cls){
+  const {rows,sum}=repRows(year,metric);
+  const fmt=REP_METRICS[metric].fmt;
+  const cell=(v,extra='')=>v===null||v===undefined ? `<td class="rep-empty ${extra}">—</td>` : `<td class="${extra}">${fmt(v)}</td>`;
+  let html=`<table class="${cls}"><thead><tr><th>Ay</th><th>1. Homojen</th><th>2. Homojen</th><th>3. Homojen</th><th>4. Homojen</th><th>Toplam</th></tr></thead><tbody>`;
+  if(!rows.length) html+=`<tr><td colspan="6" class="rep-empty" style="text-align:center">${year} yılı için veri yok</td></tr>`;
+  rows.forEach(r=>{ html+=`<tr><td>${r.label}</td>${r.vals.map(v=>cell(v)).join('')}${cell(r.total,'rep-tot')}</tr>`; });
+  if(rows.length) html+=`<tr class="rep-sum"><td>${sum.label}</td>${sum.vals.map(v=>cell(v)).join('')}${cell(sum.total)}</tr>`;
+  return html+'</tbody></table>';
+}
+function renderGasReport(){
+  const body=document.getElementById('rep-body');
+  if(!body) return;
+  body.innerHTML=repTableHTML(repYear,repMetric,'rep-table')+
+    `<div class="rep-note">Gaz: her homojende o ay girilen en büyük endeks − en küçük endeks. Sm³/ton: gaz ÷ üretim × 1000 × 1,11325.</div>`;
+}
+function openGasReport(){
+  if(document.getElementById('rep-wrap')) return;
+  const years=repYears();
+  if(repYear===null || !years.includes(repYear)) repYear=currentYear;
+  const wrap=document.createElement('div');
+  wrap.className='rep-backdrop';
+  wrap.id='rep-wrap';
+  wrap.innerHTML=`
+    <div class="rep-box" role="dialog" aria-modal="true">
+      <div class="rep-head">
+        <div class="rep-title">Aylık Gaz Raporu</div>
+        <select id="rep-year">${years.map(y=>`<option value="${y}" ${y===repYear?'selected':''}>${y}</option>`).join('')}</select>
+        <select id="rep-metric">${Object.entries(REP_METRICS).map(([k,v])=>`<option value="${k}" ${k===repMetric?'selected':''}>${v.label}</option>`).join('')}</select>
+        <button class="btn btn-pdf" type="button" data-act="print">Yazdır</button>
+        <button class="btn btn-pdf" type="button" data-act="pdf">PDF Kaydet</button>
+        <button class="btn btn-csv" type="button" data-act="csv">CSV</button>
+        <button class="btn" type="button" data-act="close">Kapat</button>
+      </div>
+      <div class="rep-body" id="rep-body"></div>
+    </div>`;
+  const close=()=>{ wrap.remove(); restoreAppFocus(null); };
+  wrap.addEventListener('click',e=>{
+    if(e.target===wrap) return close();
+    const b=e.target.closest('button[data-act]');
+    if(!b) return;
+    if(b.dataset.act==='close') close();
+    else if(b.dataset.act==='print') printGasReport(false);
+    else if(b.dataset.act==='pdf') printGasReport(true);
+    else if(b.dataset.act==='csv') gasReportCSV();
+  });
+  wrap.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  wrap.querySelector('#rep-year').addEventListener('change',e=>{ repYear=+e.target.value; renderGasReport(); });
+  wrap.querySelector('#rep-metric').addEventListener('change',e=>{ repMetric=e.target.value; renderGasReport(); });
+  document.body.appendChild(wrap);
+  renderGasReport();
+  setTimeout(()=>wrap.querySelector('#rep-year').focus(),20);
+}
+function buildGasReportPrintHTML(){
+  const date=new Date().toLocaleDateString('tr-TR');
+  let dynStyle=document.getElementById('dyn-page-style');
+  if(!dynStyle){dynStyle=document.createElement('style');dynStyle.id='dyn-page-style';document.head.appendChild(dynStyle);}
+  dynStyle.textContent='@page{size:297mm 210mm;margin:12mm}';
+  return `<section class="pr-page">
+    <div class="pr-head">
+      <div class="pr-brand"><div class="pr-logo-box"><img class="pr-logo" src="logo.png" alt="Kenan Metal"></div><div><div class="pr-title">Aylık Gaz Raporu — ${REP_METRICS[repMetric].label}</div><div class="pr-sub">${repYear}</div></div></div>
+      <div class="pr-date">Rapor Tarihi<br><b>${date}</b></div>
+    </div>
+    ${repTableHTML(repYear,repMetric,'pr-table pr-rep')}
+  </section>`;
+}
+async function printGasReport(pdf){
+  document.getElementById('print-area').innerHTML=buildGasReportPrintHTML();
+  await new Promise(r=>setTimeout(r,50));
+  if(pdf && window.electronAPI){
+    const res=await window.electronAPI.savePDF(`Homojen Gaz Raporu ${repYear}`);
+    if(res && res.error) showAlert('PDF kaydedilemedi: '+res.error);
+  } else window.print();
+}
+function gasReportCSV(){
+  const {rows,sum}=repRows(repYear,repMetric);
+  const num=v=>v===null||v===undefined ? '' : (repMetric==='sm3' ? v.toFixed(2).replace('.',',') : String(Math.round(v)));
+  const lines=[['Ay','1. Homojen','2. Homojen','3. Homojen','4. Homojen','Toplam'].join(';')];
+  [...rows,...(rows.length?[sum]:[])].forEach(r=>lines.push([r.label,...r.vals.map(num),num(r.total)].join(';')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Homojen_Gaz_Raporu_${repYear}_${repMetric}.csv`;
+  a.click();
 }
 
 async function boot(){

@@ -288,10 +288,11 @@ ipcMain.on('restore-focus', () => {
   }
 });
 
-ipcMain.handle('save-pdf', async () => {
+ipcMain.handle('save-pdf', async (_event, name) => {
   const date = new Date().toLocaleDateString('tr-TR');
+  const baseName = typeof name === 'string' && name.trim() ? name.trim().replace(/[\\/:*?"<>|]/g, '-') : 'Homojen Raporu';
   const { filePath } = await dialog.showSaveDialog(win, {
-    defaultPath: `Homojen Raporu ${date}.pdf`,
+    defaultPath: `${baseName} ${date}.pdf`,
     filters: [{ name: 'PDF Dosyası', extensions: ['pdf'] }]
   });
   if (!filePath) return { success: false };
