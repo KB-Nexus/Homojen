@@ -134,6 +134,7 @@ tfoot td{padding:7px 3px;font-weight:700;font-size:12px;border-top:1px solid var
 .rep-table td.rep-empty{color:#a9b6bb}
 .rep-table .rep-tot{font-weight:800;color:var(--brand);background:#f1f8fa}
 .rep-table tr.rep-sum td{font-weight:800;color:var(--brand);background:#e9f5f8;border-top:2px solid #b9d8e1}
+.rep-unit{font-weight:600;color:#4d6068;font-size:11px}
 .rep-note{margin-top:10px;font-size:11px;color:var(--muted)}
 @media print{
   html,body{height:auto;overflow:visible;background:#fff;margin:0;padding:0}
@@ -1235,13 +1236,16 @@ async function doExportData(){
 // Her homojenin aylık gazı = o aydaki en büyük endeks - en küçük endeks
 // (ekrandaki "Endeks Farkı" ile aynı hesap).
 const REP_METRICS={
-  gaz:{label:'Gaz (m³)',fmt:v=>fmtNum(Math.round(v))},
-  kg:{label:'Üretim (kg)',fmt:v=>fmtNum(Math.round(v))},
-  sm3:{label:'Sm³/ton',fmt:v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})},
-  sarj:{label:'Şarj Sayısı',fmt:v=>fmtNum(v)}
+  gaz:{label:'Gaz (m³)',unit:'m³',fmt:v=>fmtNum(Math.round(v))},
+  gazS:{label:'Gaz (Sm³)',unit:'Sm³',fmt:v=>fmtNum(Math.round(v))},
+  kg:{label:'Üretim (kg)',unit:'kg',fmt:v=>fmtNum(Math.round(v))},
+  sm3:{label:'Sm³/ton',unit:'Sm³/ton',fmt:v=>v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})},
+  sarj:{label:'Şarj Sayısı',unit:'adet',fmt:v=>fmtNum(v)}
 };
 let repYear=null, repMetric='gaz';
-function sm3Of(gaz,kg){ return kg>0 ? gaz/kg*1000*1.11325 : null; }
+// Sayaçtaki m³ -> standart m³ (Sm³) katsayısı; satırlardaki Sm3/ton ile aynı.
+const SM3_FACTOR=1.11325;
+function sm3Of(gaz,kg){ return kg>0 ? gaz/kg*1000*SM3_FACTOR : null; }
 function gasReportData(year){
   const months=[];
   const tot={1:{gaz:0,kg:0,sarj:0},2:{gaz:0,kg:0,sarj:0},3:{gaz:0,kg:0,sarj:0},4:{gaz:0,kg:0,sarj:0}};
@@ -1264,7 +1268,9 @@ function gasReportData(year){
 }
 function repValue(c,metric){
   if(!c) return null;
-  return metric==='sm3' ? sm3Of(c.gaz,c.kg) : c[metric];
+  if(metric==='sm3') return sm3Of(c.gaz,c.kg);
+  if(metric==='gazS') return c.gaz*SM3_FACTOR;
+  return c[metric];
 }
 function repSumCells(cells){
   const out={gaz:0,kg:0,sarj:0};
@@ -1294,8 +1300,9 @@ function repYears(){
 function repTableHTML(year,metric,cls){
   const {rows,sum}=repRows(year,metric);
   const fmt=REP_METRICS[metric].fmt;
+  const u=`<span class="rep-unit">(${REP_METRICS[metric].unit})</span>`;
   const cell=(v,extra='')=>v===null||v===undefined ? `<td class="rep-empty ${extra}">—</td>` : `<td class="${extra}">${fmt(v)}</td>`;
-  let html=`<table class="${cls}"><thead><tr><th>Ay</th><th>1. Homojen</th><th>2. Homojen</th><th>3. Homojen</th><th>4. Homojen</th><th>Toplam</th></tr></thead><tbody>`;
+  let html=`<table class="${cls}"><thead><tr><th>Ay</th><th>1. Homojen ${u}</th><th>2. Homojen ${u}</th><th>3. Homojen ${u}</th><th>4. Homojen ${u}</th><th>Toplam ${u}</th></tr></thead><tbody>`;
   if(!rows.length) html+=`<tr><td colspan="6" class="rep-empty" style="text-align:center">${year} yılı için veri yok</td></tr>`;
   rows.forEach(r=>{ html+=`<tr><td>${r.label}</td>${r.vals.map(v=>cell(v)).join('')}${cell(r.total,'rep-tot')}</tr>`; });
   if(rows.length) html+=`<tr class="rep-sum"><td>${sum.label}</td>${sum.vals.map(v=>cell(v)).join('')}${cell(sum.total)}</tr>`;
@@ -1305,7 +1312,7 @@ function renderGasReport(){
   const body=document.getElementById('rep-body');
   if(!body) return;
   body.innerHTML=repTableHTML(repYear,repMetric,'rep-table')+
-    `<div class="rep-note">Gaz: her homojende o ay girilen en büyük endeks − en küçük endeks. Sm³/ton: gaz ÷ üretim × 1000 × 1,11325.</div>`;
+    `<div class="rep-note">Birim: <b>${REP_METRICS[repMetric].unit}</b>. Gaz (m³): her homojende o ay girilen en büyük endeks − en küçük endeks (sayaç m³). Gaz (Sm³): m³ × 1,11325. Sm³/ton: Sm³ ÷ üretim (ton).</div>`;
 }
 function openGasReport(){
   if(document.getElementById('rep-wrap')) return;
@@ -1351,7 +1358,7 @@ function buildGasReportPrintHTML(){
   dynStyle.textContent='@page{size:297mm 210mm;margin:12mm}';
   return `<section class="pr-page">
     <div class="pr-head">
-      <div class="pr-brand"><div class="pr-logo-box"><img class="pr-logo" src="logo.png" alt="Kenan Metal"></div><div><div class="pr-title">Aylık Gaz Raporu — ${REP_METRICS[repMetric].label}</div><div class="pr-sub">${repYear}</div></div></div>
+      <div class="pr-brand"><div class="pr-logo-box"><img class="pr-logo" src="logo.png" alt="Kenan Metal"></div><div><div class="pr-title">Aylık Gaz Raporu — ${REP_METRICS[repMetric].label}</div><div class="pr-sub">${repYear} · Birim: ${REP_METRICS[repMetric].unit}</div></div></div>
       <div class="pr-date">Rapor Tarihi<br><b>${date}</b></div>
     </div>
     ${repTableHTML(repYear,repMetric,'pr-table pr-rep')}
@@ -1368,7 +1375,8 @@ async function printGasReport(pdf){
 function gasReportCSV(){
   const {rows,sum}=repRows(repYear,repMetric);
   const num=v=>v===null||v===undefined ? '' : (repMetric==='sm3' ? v.toFixed(2).replace('.',',') : String(Math.round(v)));
-  const lines=[['Ay','1. Homojen','2. Homojen','3. Homojen','4. Homojen','Toplam'].join(';')];
+  const u=` (${REP_METRICS[repMetric].unit})`;
+  const lines=[['Ay','1. Homojen'+u,'2. Homojen'+u,'3. Homojen'+u,'4. Homojen'+u,'Toplam'+u].join(';')];
   [...rows,...(rows.length?[sum]:[])].forEach(r=>lines.push([r.label,...r.vals.map(num),num(r.total)].join(';')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
